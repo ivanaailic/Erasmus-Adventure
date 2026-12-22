@@ -9,6 +9,7 @@ import { questionsRouter } from "./routes/questions.js";
 import { resultsRouter } from "./routes/results.js";
 import { timedChallengeRouter } from "./routes/timedChallenge.js";
 import { englishContentsRouter } from "./routes/englishContents.js";
+import { listenAndFindRouter } from "./routes/listenAndFind.js";
 
 const port = Number(process.env.PORT ?? 8080);
 
@@ -25,6 +26,7 @@ app.use("/api/results", resultsRouter);
 app.use("/api/timed-challenge", timedChallengeRouter);
 app.use("/api/profile", profileRouter);
 app.use("/api/english-contents", englishContentsRouter);
+app.use("/api/listen-and-find", listenAndFindRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   // Napake odjemalca, npr. neveljaven JSON, imajo status že nastavljen
