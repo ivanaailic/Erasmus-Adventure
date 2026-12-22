@@ -200,6 +200,26 @@ export const timedChallengeRounds = pgTable(
   ],
 );
 
+// Vrste angleških učnih vsebin
+export const englishContentType = pgEnum("english_content_type", [
+  "expression",
+  "place_description",
+]);
+
+// Angleške vsebine za nove načine igre
+export const englishContents = pgTable("english_contents", {
+  id: text("id").primaryKey(),
+  type: englishContentType("type").notNull(),
+  topic: text("topic").notNull(),
+  english: text("english").notNull(),
+  slovenian: text("slovenian"),
+
+  questionId: integer("question_id")
+    .references(() => questions.id, { onDelete: "cascade" }),
+});
+
+export type EnglishContent = typeof englishContents.$inferSelect;
+export type NewEnglishContent = typeof englishContents.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
