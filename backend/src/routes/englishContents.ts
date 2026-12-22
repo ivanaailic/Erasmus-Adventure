@@ -1,22 +1,20 @@
 import { Router } from "express";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db/index.js";
-import { englishContents, questions } from "../db/schema.js";
+import { englishContents } from "../db/schema.js";
 
 export const englishContentsRouter = Router();
 
-// Pridobivanje angleških učnih vsebin
+// Pridobivanje angleških učnih izrazov
 englishContentsRouter.get("/", async (req, res, next) => {
   try {
     const { type, topic } = req.query;
 
-    // Preverjanje vrste vsebine
-    if (
-      type !== undefined &&
-      type !== "expression" &&
-      type !== "place_description"
-    ) {
-      res.status(400).json({ error: "Neveljavna vrsta vsebine" });
+    // Geografski opisi so dostopni prek endpointov posameznih iger
+    if (type !== undefined && type !== "expression") {
+      res.status(400).json({
+        error: "Prek tega endpointa so dostopni samo angleški izrazi",
+      });
       return;
     }
 
@@ -26,7 +24,7 @@ englishContentsRouter.get("/", async (req, res, next) => {
       return;
     }
 
-    // Pridobivanje vsebin in povezanih geografskih podatkov
+    // Pridobivanje izrazov brez geografskih podatkov
     const contents = await db
       .select({
         id: englishContents.id,
@@ -34,19 +32,11 @@ englishContentsRouter.get("/", async (req, res, next) => {
         topic: englishContents.topic,
         english: englishContents.english,
         slovenian: englishContents.slovenian,
-        questionId: englishContents.questionId,
-        lat: questions.lat,
-        lng: questions.lng,
-        country: questions.country,
       })
       .from(englishContents)
-      .leftJoin(
-        questions,
-        eq(englishContents.questionId, questions.id)
-      )
       .where(
         and(
-          type ? eq(englishContents.type, type) : undefined,
+          eq(englishContents.type, "expression"),
           topic ? eq(englishContents.topic, topic) : undefined
         )
       )
