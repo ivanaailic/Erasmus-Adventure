@@ -1,18 +1,22 @@
 import { notInArray, sql } from "drizzle-orm";
 import { db, pool } from "./index.js";
-import { guessCountries, questions } from "./schema.js";
+import { guessCountries, questions, englishContents } from "./schema.js";
 import { seedGuessCountries } from "./seedGuessCountries.js";
 import { seedQuestions } from "./seedQuestions.js";
+import { seedEnglishContents } from "./seedEnglishContents.js";
 
-// Ob ponovnem zagonu obstoječa vprašanja posodobi in odstrani tista, ki jih ni več v seznamu
+// Ob ponovnem zagonu posodobi obstoječe podatke
 try {
   await db.transaction(async (tx) => {
+
+    // Geografska vprašanja
     await tx.delete(questions).where(
       notInArray(
         questions.id,
         seedQuestions.map(({ id }) => id),
       ),
     );
+
     await tx
       .insert(questions)
       .values(seedQuestions)
@@ -30,12 +34,14 @@ try {
         },
       });
 
+    // Države za ugibanje
     await tx.delete(guessCountries).where(
       notInArray(
         guessCountries.id,
         seedGuessCountries.map(({ id }) => id),
       ),
     );
+
     await tx
       .insert(guessCountries)
       .values(seedGuessCountries)
@@ -47,15 +53,45 @@ try {
           aliases: sql`excluded.aliases`,
         },
       });
+
+    // Angleške učne vsebine
+    await tx
+      .insert(englishContents)
+      .values(seedEnglishContents)
+      .onConflictDoUpdate({
+        target: englishContents.id,
+        set: {
+          type: sql`excluded.type`,
+          topic: sql`excluded.topic`,
+          english: sql`excluded.english`,
+          slovenian: sql`excluded.slovenian`,
+          questionId: sql`excluded.question_id`,
+        },
+      });
   });
 
   const count = await db.$count(questions);
   const countryCount = await db.$count(guessCountries);
-  console.log(`Seed uspešen, vprašanj v bazi: ${count}, držav za ugibanje: ${countryCount}`);
+  const englishCount = await db.$count(englishContents);
+
+  console.log(
+    `Seed uspešen, vprašanj v bazi: ${count}, ` +
+    `držav za ugibanje: ${countryCount}, ` +
+    `angleških vsebin: ${englishCount}`
+  );
+
 } catch (error) {
-  console.error("Seed ni uspel:", error instanceof Error ? error.message : error);
-  console.error("Ali baza teče (docker compose up -d db) in ali so migracije izvedene (npm run db:migrate)?");
+  console.error(
+    "Seed ni uspel:",
+    error instanceof Error ? error.message : error
+  );
+
+  console.error(
+    "Ali baza teče (docker compose up -d db) in ali so migracije izvedene (npm run db:migrate)?"
+  );
+
   process.exitCode = 1;
+
 } finally {
   await pool.end();
 }
