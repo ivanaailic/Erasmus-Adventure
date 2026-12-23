@@ -170,6 +170,16 @@ Pri mestih igralec prejme največ 1000 točk do 25 km od pravilne lokacije. Odgo
 Pri večjih otokih in jezerih se uporablja prilagojen radij točkovanja glede na njihovo velikost. Približni radiji so določeni v datoteki `src/locationRadii.ts`. Privzeti radij ostaja 25 km. Meja za pravilen odgovor je radij + 25 km, za delno pravilen odgovor pa radij + 225 km.
 
 Pri državah igralec prejme največ točk za klik znotraj meja države. Zunaj meja se točke izračunajo glede na oddaljenost od najbližje meje države.
+
+## Angleški opisi krajev
+
+Opisi za igri Listen and find in Read and locate so v tabeli `english_contents` (`type` je `place_description`), vnese jih `src/db/seedEnglishContents.ts`. Pravilna lokacija je v povezanem vprašanju (`question_id`), zato opis nima svojih koordinat.
+
+| `topic` | Igra | Vsebina |
+| --- | --- | --- |
+| `geography` | Listen and find | 40 kratkih opisov prestolnic in mest |
+| `read_and_locate` | Read and locate | 33 daljših opisov mest in regij na ravni B2 |
+
 ## Tabela `game_results`
 
 Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.

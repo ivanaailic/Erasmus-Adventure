@@ -16,16 +16,22 @@ function expression(
   };
 }
 
+// Kratki opisi za igro Listen and find
+export const LISTEN_AND_FIND_TOPIC = "geography";
+// Daljši opisi na ravni B2 za igro Read and locate
+export const READ_AND_LOCATE_TOPIC = "read_and_locate";
+
 // Pomožna funkcija za ustvarjanje opisov krajev
 function place(
   id: string,
   questionId: number,
-  english: string
+  english: string,
+  topic: string = LISTEN_AND_FIND_TOPIC
 ): NewEnglishContent {
   return {
     id,
     type: "place_description",
-    topic: "geography",
+    topic,
     english,
     questionId,
   };
@@ -426,4 +432,178 @@ export const seedEnglishContents: NewEnglishContent[] = [
 
   place("geography-barcelona-02", 3004,
     "Located in Catalonia, this Spanish city hosted the 1992 Summer Olympic Games."),
+
+  // READ AND LOCATE – daljši opisi mest in regij (B2)
+  // Koordinate pravilne lokacije so v povezanem vprašanju (questionId)
+
+  // Mesta
+
+  // Bologna, Italija
+  place("read-bologna-01", 3034,
+    "Home to what is widely regarded as the oldest university in continuous operation, this northern Italian city has been shaped by student life since the Middle Ages. Its long covered walkways, known as porticoes, were added to the UNESCO World Heritage List in 2021. Two medieval towers, both leaning noticeably, rise above the historic centre.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Firence, Italija
+  place("read-florence-01", 3035,
+    "Closely associated with the wealthy Medici family, this Italian city played a leading role in the Renaissance. Visitors come to see Michelangelo's David, the paintings in the Uffizi Gallery and the enormous cathedral dome designed by Brunelleschi.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Krakov, Poljska
+  place("read-krakow-01", 3016,
+    "Nicolaus Copernicus studied in this city, whose university was founded in 1364 and is the oldest in Poland. Every hour, a trumpet melody is played from the tower of a church on the main square and breaks off suddenly. According to legend, this recalls a watchman who was warning the inhabitants of a Mongol attack.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Granada, Španija
+  place("read-granada-01", 3032,
+    "This Spanish city was the capital of the last Muslim state on the Iberian Peninsula, which surrendered in 1492. The Alhambra, a magnificent palace and fortress complex, still overlooks its streets. The local university was founded in 1531, and the mountains of the Sierra Nevada are only a short journey away.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Sevilla, Španija
+  place("read-seville-01", 3030,
+    "The university in this southern Spanish city occupies a former royal tobacco factory, which is linked to the story of the opera Carmen. The tomb of Christopher Columbus can be seen in the vast Gothic cathedral nearby. Its bell tower, the Giralda, was originally the minaret of a mosque.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Valencia, Španija
+  place("read-valencia-01", 3029,
+    "After a disastrous flood in 1957, the river that ran through this Spanish city was diverted and its old bed was turned into a long public park. At one end stands the futuristic City of Arts and Sciences. Every March, huge figures are displayed in the streets and then burned during the festival of Las Fallas.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Bilbao, Španija
+  place("read-bilbao-01", 3033,
+    "Once known mainly for its port and heavy industry, this city in the Basque Country changed its image dramatically at the end of the twentieth century. The turning point was the opening in 1997 of a Guggenheim Museum designed by Frank Gehry. The building, covered in shining titanium, stands beside the River Nervión.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Porto, Portugalska
+  place("read-porto-01", 3023,
+    "This Portuguese city lies on the River Douro, opposite the cellars where a famous sweet fortified wine is traditionally aged. The two banks are connected by a double-deck iron bridge that opened in 1886. In São Bento railway station, around 20,000 painted tiles illustrate scenes from the country's history.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Salzburg, Avstrija
+  place("read-salzburg-01", 3042,
+    "Mozart was born in this Austrian city in 1756, and his birthplace attracts visitors from all over the world. A major festival of music and drama has been held here since 1920. The city and its surroundings also provided many of the locations for the film The Sound of Music.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Gradec, Avstrija
+  place("read-graz-01", 3043,
+    "The second-oldest university in Austria was founded in this city in 1585. On the hill above the old town stands a clock tower whose hands seem to be reversed, because the longer one shows the hours. A rounded blue art museum, nicknamed the Friendly Alien, opened here in 2003.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Brno, Češka
+  place("read-brno-01", 3044,
+    "In the garden of an abbey in this Moravian city, Gregor Mendel carried out the experiments with peas that laid the foundations of genetics. The city is also home to Masaryk University, established in 1919. Admirers of modern architecture come to see Villa Tugendhat, which is a UNESCO World Heritage Site.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Edinburg, Združeno kraljestvo
+  place("read-edinburgh-01", 3015,
+    "A castle on a rocky cliff dominates the skyline of this Scottish city, while an extinct volcano called Arthur's Seat offers views over its rooftops. The university was founded by the town council in 1583. Every August, thousands of performers arrive for the Fringe, one of the largest arts festivals in the world.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Toulouse, Francija
+  place("read-toulouse-01", 3039,
+    "Often called the Pink City because of its terracotta brick buildings, this place in south-western France has had a university since 1229. Today it is a leading centre of the European aerospace industry and is closely associated with Airbus. The historic Canal du Midi links it to the Mediterranean Sea.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Lyon, Francija
+  place("read-lyon-01", 3010,
+    "Hidden passageways called traboules run between the buildings of this French city, where they were once used by silk workers. The Lumière brothers made one of the first films in history here in 1895. Every December, a festival of lights illuminates the streets and the banks of the Rhône and the Saône.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Leipzig, Nemčija
+  place("read-leipzig-01", 3041,
+    "Johann Sebastian Bach was responsible for church music in this German city from 1723 until his death in 1750. Its university, founded in 1409, is among the oldest in the country. In the autumn of 1989, peaceful Monday demonstrations that began at St Nicholas Church helped to bring down the East German government.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Köln, Nemčija
+  place("read-cologne-01", 3008,
+    "Work on the Gothic cathedral of this German city on the Rhine began in 1248, but the building was not completed until 1880. A light perfume that was first produced here in 1709 carries the city's name around the world. The city is also famous for its lively carnival and has one of the largest universities in Germany.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Göteborg, Švedska
+  place("read-gothenburg-01", 3021,
+    "Founded in 1621, this port on the west coast of Sweden was planned with the help of Dutch engineers, which explains its canals. The car manufacturer Volvo was established here in 1927. The city is also known for Liseberg, a popular amusement park, and for Chalmers University of Technology.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Solun, Grčija
+  place("read-thessaloniki-01", 3022,
+    "Greece's largest university, named after the philosopher Aristotle, is located in this northern port. The White Tower on the seafront is the city's best-known symbol and now houses a museum. Not far away, a Roman arch celebrates the victory of Emperor Galerius over the Persians.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Maribor, Slovenija
+  place("read-maribor-01", 3024,
+    "A grapevine that is more than 400 years old and still bears fruit grows on the front of a house in this Slovenian city. The old town lies on the River Drava, close to the ski slopes of Pohorje. The city has had its own university since 1975 and was a European Capital of Culture in 2012.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Split, Hrvaška
+  place("read-split-01", 3025,
+    "The old centre of this Croatian port grew up inside a palace built for the Roman emperor Diocletian, who retired there in the year 305. People still live, work and meet for coffee within its ancient walls. The complex has been a UNESCO World Heritage Site since 1979.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Prestolnice
+
+  // Dublin, Irska
+  place("read-dublin-01", 1034,
+    "Trinity College, founded in 1592, attracts visitors to this capital with the Book of Kells, a richly decorated medieval manuscript. James Joyce set his novel Ulysses here, and readers celebrate the book every year on 16 June. The River Liffey divides the city into a northern and a southern part.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Vilna, Litva
+  place("read-vilnius-01", 1028,
+    "This Baltic capital is known for its baroque old town and for a university that dates back to 1579. A tower named after Grand Duke Gediminas looks down on the centre from a hill. Across a small river, the artists' district of Užupis jokingly declared itself an independent republic with its own constitution.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Talin, Estonija
+  place("read-tallinn-01", 1027,
+    "Remarkably well-preserved walls and towers surround the old town of this capital, which was once the northernmost member of the Hanseatic League. In 1988, huge crowds gathered at its Song Festival Grounds and sang patriotic songs. These events gave the Singing Revolution its name and helped the country to regain its independence.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Riga, Latvija
+  place("read-riga-01", 1026,
+    "About a third of the buildings in the centre of this Baltic capital are in the Art Nouveau style, many of them with richly decorated façades. Its central market occupies enormous halls that were built using former airship hangars. The city lies on the River Daugava, not far from the point where it reaches the sea.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Helsinki, Finska
+  place("read-helsinki-01", 1029,
+    "This Nordic capital hosted the Summer Olympic Games in 1952. The country's oldest university was moved here after a great fire destroyed much of Turku in 1827. Visitors can take a short ferry ride to Suomenlinna, an eighteenth-century sea fortress spread over several islands.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Bruselj, Belgija
+  place("read-brussels-01", 1037,
+    "The Atomium, a giant model of an iron crystal, was built in this capital for the 1958 World's Fair. The European Commission has its headquarters here, so students of politics and law often come for internships. Fans of comics can follow a route of colourful murals featuring Tintin and other characters.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Bern, Švica
+  place("read-bern-01", 1007,
+    "Albert Einstein was working at the patent office in this city when he published his special theory of relativity in 1905. The medieval old town, with its long sandstone arcades, lies inside a sharp bend of the River Aare. A bear appears on the city's coat of arms, and live bears are kept in a park beside the river.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Reykjavik, Islandija
+  place("read-reykjavik-01", 1033,
+    "In 1986, Ronald Reagan and Mikhail Gorbachev met in a white wooden house in this capital to discuss nuclear disarmament. The city's most striking landmark is a tall church whose front resembles columns of volcanic basalt. It is the northernmost capital of any independent country.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Valletta, Malta
+  place("read-valletta-01", 1040,
+    "The Knights of St John began building this fortified capital in 1566, after surviving a long Ottoman siege. Its richly decorated co-cathedral contains The Beheading of Saint John the Baptist, the only painting that Caravaggio is known to have signed. It is the smallest capital city in the European Union.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Regije
+
+  // Sicilija, Italija
+  place("read-sicily-01", 6004,
+    "Mount Etna, the highest active volcano in Europe, dominates the eastern part of this Italian region. The University of Catania, founded in 1434, is the oldest in the region. Ancient Greek temples near Agrigento and Arab-Norman churches in Palermo show how many cultures have left their mark here.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Sardinija, Italija
+  place("read-sardinia-01", 6005,
+    "Thousands of Bronze Age stone towers called nuraghi are scattered across this Italian region. The best-known example, at Barumini, is a UNESCO World Heritage Site. Students can choose between two historic universities, one in Cagliari and the other in Sassari.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Korzika, Francija
+  place("read-corsica-01", 6006,
+    "Napoleon Bonaparte was born in this mountainous French region in 1769. Its only university is in Corte, the former capital of a short-lived independent republic. Experienced hikers come to walk the GR20, one of the most demanding long-distance trails in Europe.",
+    READ_AND_LOCATE_TOPIC),
+
+  // Kreta, Grčija
+  place("read-crete-01", 6007,
+    "The Minoan civilisation flourished in this Greek region during the Bronze Age, and the ruins of its great palace can be visited at Knossos. The regional university has campuses in Rethymno and Heraklion. In the south-west, hikers can walk through the Samaria Gorge down to the Libyan Sea.",
+    READ_AND_LOCATE_TOPIC),
 ];

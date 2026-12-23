@@ -10,8 +10,8 @@ import { isLngLat, scoreAnswer } from "../scoring.js";
 const QUESTIONS_PER_GAME = 10;
 const QUESTION_TTL_MS = 30 * 60 * 1000;
 
-// Skupna implementacija zaledja geografskih iger
-export function createLocationGameRouter() {
+// Skupna implementacija zaledja geografskih iger, tema določa opise posamezne igre
+export function createLocationGameRouter(topic: string) {
   const router = Router();
 
   // Začasni identifikatorji vprašanj posamezne igre
@@ -42,7 +42,12 @@ export function createLocationGameRouter() {
           questions,
           eq(englishContents.questionId, questions.id)
         )
-        .where(eq(englishContents.type, "place_description"))
+        .where(
+          and(
+            eq(englishContents.type, "place_description"),
+            eq(englishContents.topic, topic)
+          )
+        )
         .orderBy(sql`random()`)
         .limit(QUESTIONS_PER_GAME);
 
