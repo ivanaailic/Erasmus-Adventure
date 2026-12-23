@@ -42,6 +42,13 @@ const ICON_PATHS = {
       <path d="M7 3c0 4.5 5 6 5 9s-5 4.5-5 9M17 3c0 4.5-5 6-5 9s5 4.5 5 9" />
     </>
   ),
+  // Slušalke za poslušanje opisov
+  headphones: (
+    <>
+      <path d="M4 16v-3a8 8 0 0 1 16 0v3" />
+      <path d="M4 14.5h3v6H5.5A1.5 1.5 0 0 1 4 19ZM20 14.5h-3v6h1.5A1.5 1.5 0 0 0 20 19Z" />
+    </>
+  ),
   // Kaplja vode
   lake: <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z" />,
 };
