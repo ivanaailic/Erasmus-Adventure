@@ -72,6 +72,18 @@ export interface QuestionAnswerFeedback {
   distanceKm: number;
 }
 
+// Poslušaj in poišči: strežnik pošlje samo opis in začasni identifikator, brez imena kraja
+export interface ListenAndFindQuestion {
+  id: string;
+  prompt: string;
+}
+
+export interface CheckListenAndFindAnswer {
+  questionId: string;
+  answer: LngLat;
+  difficulty?: Difficulty;
+}
+
 export interface CountryGuessQuestion extends Question {
   mapCountries: string[];
 }

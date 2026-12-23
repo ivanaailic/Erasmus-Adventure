@@ -37,8 +37,18 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
+import { checkListenAndFindAnswer, getListenAndFindQuestions } from '@/service/listenAndFindService';
 import { saveGameResult } from '@/service/resultsService';
-import type { GameResultData, LeaderboardPeriod, Difficulty, TimedChallengeState } from '@/api/types';
+import { ApiError } from '@/api/api';
+import type {
+  CountryGuessQuestion,
+  Difficulty,
+  GameResultData,
+  LeaderboardPeriod,
+  ListenAndFindQuestion,
+  Question,
+  TimedChallengeState,
+} from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
@@ -49,6 +59,7 @@ import AccountControls from './AccountControls';
 import UserProfile from './UserProfile';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
+import ListenPrompt from './ListenPrompt';
 import ModeIcon from './ModeIcon';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
@@ -72,6 +83,10 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
+const LISTEN_AND_FIND_SUMMARY_CONTENT: ResultSummaryContent = {
+  ...RESULT_SUMMARY_CONTENT,
+  ...gameText.listenAndFind.results,
+};
 const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.timedChallenge.results,
@@ -85,7 +100,8 @@ const TIMED_CHALLENGE_MODE = GAME_MODES.find((mode) => mode.kind === 'timedChall
 const TIMED_CHALLENGE_DIFFICULTY: Difficulty = 'medium';
 const isTimedChallengeMode = (modeId: number) => modeId === TIMED_CHALLENGE_MODE?.id;
 // Vsak način igre ima svojo lestvico, Ugotovi državo šteje zadetke namesto točk
-const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
+// Rezultatov načina Poslušaj in poišči strežnik še ne podpira, zato lestvice nima
+const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind !== 'listenAndFind').map(({ id, name }) => ({
   id: String(id),
   label: name,
 }));
@@ -116,6 +132,11 @@ const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const formatDistance = (distanceKm: number) =>
   distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${Math.round(distanceKm)} km`;
 
+// Začasni identifikator (UUID) imajo samo vprašanja načina Poslušaj in poišči
+const isListenAndFindQuestion = (
+  question: Question | CountryGuessQuestion | ListenAndFindQuestion,
+): question is ListenAndFindQuestion => typeof question.id === 'string';
+
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
 function Game() {
@@ -128,6 +149,7 @@ function Game() {
   const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
   // Prepreči, da bi se rezultat iste igre shranil večkrat
@@ -168,7 +190,9 @@ function Game() {
     loadingLeaderboardKey === leaderboardKey;
   const activeLeaderboardError =
     loadingLeaderboardKey === null ? leaderboardError : null;
-  const currentQuestion = game.questions[game.questionIndex];
+  const activeQuestion = game.questions[game.questionIndex];
+  const listenQuestion = activeQuestion && isListenAndFindQuestion(activeQuestion) ? activeQuestion : undefined;
+  const currentQuestion = activeQuestion && !isListenAndFindQuestion(activeQuestion) ? activeQuestion : undefined;
   const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
   const isQuizComplete = game.phase === 'completed';
@@ -178,6 +202,7 @@ function Game() {
   const isGameRunning = game.phase === 'started';
   const isCountryGuessRunning = isCountryGuess && isGameRunning;
   const isTimedChallenge = game.activeMode?.kind === 'timedChallenge';
+  const isListenAndFind = game.activeMode?.kind === 'listenAndFind';
   const isTimedLeaderboard = isTimedChallengeMode(leaderboardModeId);
 
   useEffect(() => {
@@ -246,6 +271,7 @@ function Game() {
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
+    setIsCheckingAnswer(false);
     resultSaved.current = false;
     clearMap();
     timed.reset();
@@ -329,7 +355,12 @@ function Game() {
       const countryGuessGame = mode.kind === 'countryGuess'
         ? await createCountryGuessGame(difficulty)
         : null;
-      const questions = mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForType(mode.type);
+      const questions =
+        mode.kind === 'countryGuess'
+          ? (countryGuessGame?.questions ?? [])
+          : mode.kind === 'listenAndFind'
+            ? await getListenAndFindQuestions()
+            : await getQuestionsForType(mode.type);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
@@ -369,7 +400,7 @@ function Game() {
   const submitAnswer = async (answer: string) => {
     if (
       game.phase !== 'started' ||
-      !currentQuestion ||
+      !activeQuestion ||
       !game.selectedCoordinates ||
       !answer ||
       isAnswerSubmitted ||
@@ -379,14 +410,14 @@ function Game() {
     }
 
     checkingAnswer.current = true;
+    setIsCheckingAnswer(true);
     const requestId = ++answerRequestId.current;
     dispatch({ type: 'error', message: null });
     try {
-      const result = await checkQuestionAnswer({
-        questionId: currentQuestion.id,
-        answer: game.selectedCoordinates,
-        difficulty,
-      });
+      const submission = { answer: game.selectedCoordinates, difficulty };
+      const result = isListenAndFindQuestion(activeQuestion)
+        ? await checkListenAndFindAnswer({ questionId: activeQuestion.id, ...submission })
+        : await checkQuestionAnswer({ questionId: activeQuestion.id, ...submission });
     if (requestId !== answerRequestId.current) return;
 
   const correctLocation = new MapLngLat(
@@ -410,14 +441,16 @@ function Game() {
       ? `${Math.round(distance * 1000)} m`
       : `${Math.round(distance)} km`;
 
-  const locationName =
-    currentQuestion.locationName ??
-    currentQuestion.prompt.replace(/^Poišči\s+/i, '').trim();
+  // Pri poslušanju strežnik ne vrne imena kraja, zato v oblačku pokažemo slišani opis
+  const locationName = isListenAndFindQuestion(activeQuestion)
+    ? gameText.listenAndFind.correctLocation
+    : (activeQuestion.locationName ?? activeQuestion.prompt.replace(/^Poišči\s+/i, '').trim());
+  const fact = isListenAndFindQuestion(activeQuestion) ? activeQuestion.prompt : activeQuestion.fact;
 
   mapRef.current?.addAnswerPopup(
     correctLocation,
     locationName,
-    currentQuestion.fact,
+    fact,
     distanceLabel,
     result.correctness === 'yes'
       ? 'good'
@@ -436,7 +469,7 @@ function Game() {
             : gameText.feedback.correctLocation(formatCoordinates(result.correctAnswer));
 
       const questionResult: QuestionResult = {
-        prompt: currentQuestion.prompt,
+        prompt: activeQuestion.prompt,
         submittedAnswer: answer,
         correctAnswer: formatCoordinates(result.correctAnswer),
         isCorrect: result.correctness === 'yes',
@@ -456,14 +489,22 @@ function Game() {
       });
     } catch (error) {
       if (requestId === answerRequestId.current) {
+        // Poteklega ali že preverjenega vprašanja ni mogoče oddati še enkrat
+        const isQuestionExpired =
+          isListenAndFindQuestion(activeQuestion) &&
+          error instanceof ApiError &&
+          (error.status === 404 || error.status === 409);
         dispatch({
           type: 'error',
-          message: gameText.errors.checkAnswer(errorMessage(error)),
+          message: isQuestionExpired
+            ? gameText.listenAndFind.errors.questionExpired
+            : gameText.errors.checkAnswer(errorMessage(error)),
         });
       }
     } finally {
       if (requestId === answerRequestId.current) {
         checkingAnswer.current = false;
+        setIsCheckingAnswer(false);
       }
     }
   };
@@ -481,7 +522,7 @@ function Game() {
   // Rezultat končane igre shranimo samo za prijavljenega uporabnika, enkrat na igro
   const saveResult = (result: Omit<GameResultData, 'gameModeId'>) => {
     // Časovni izziv shrani strežnik, POST /api/results ga zavrne
-    if (resultSaved.current || !auth.user || !game.activeMode || isTimedChallenge) return;
+    if (resultSaved.current || !auth.user || !game.activeMode || isTimedChallenge || isListenAndFind) return;
     resultSaved.current = true;
     const requestId = modeRequestId.current;
     const gameModeId = game.activeMode.id;
@@ -770,7 +811,13 @@ function Game() {
               maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
               questionResults={game.questionResults}
               onReplay={newGame}
-              content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
+              content={
+                isCountryGuess
+                  ? COUNTRY_GUESS_SUMMARY_CONTENT
+                  : isListenAndFind
+                    ? LISTEN_AND_FIND_SUMMARY_CONTENT
+                    : RESULT_SUMMARY_CONTENT
+              }
               stat={
                 isCountryGuess
                   ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
@@ -924,7 +971,36 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && (
+          {isGameRunning && listenQuestion && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+              <QuestionPanel
+                question={{
+                  prompt: gameText.listenAndFind.prompt,
+                  hint: (
+                    <ListenPrompt
+                      key={listenQuestion.id}
+                      description={listenQuestion.prompt}
+                      isChecking={isCheckingAnswer}
+                      result={
+                        feedback &&
+                        gameText.listenAndFind.feedbackDistance(
+                          gameText.listenAndFind.feedback[feedback],
+                          formatDistance(game.questionResults[game.questionIndex]?.distanceKm ?? 0),
+                        )
+                      }
+                    />
+                  ),
+                }}
+                selectedAnswer={isCheckingAnswer ? undefined : (game.selectedAnswer ?? undefined)}
+                onSubmit={submitAnswer}
+                submitLabel={isCheckingAnswer ? gameText.listenAndFind.checkingLabel : undefined}
+                feedback={feedback}
+                onNext={nextQuestion}
+                questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
+              />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && !isListenAndFind && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
                 question={currentQuestion}
@@ -938,7 +1014,7 @@ function Game() {
           )}
         </>
       )}
-      {(!game.activeMode || (isQuizComplete && !isCountryGuess)) && (
+      {(!game.activeMode || (isQuizComplete && !isCountryGuess && !isListenAndFind)) && (
         <Leaderboards
           entries={leaderboards}
           currentPlayerName={currentPlayer}

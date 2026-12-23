@@ -35,6 +35,10 @@ export const gameText = {
       description:
         'Imaš 60 sekund za čim več mešanih vprašanj iz vseh kategorij. Po oddanem odgovoru takoj sledi naslednje. Potrebna je prijava.',
     },
+    listenAndFind: {
+      name: 'Poslušaj in poišči',
+      description: 'Poslušaj angleški opis kraja in ga poišči na zemljevidu.',
+    },
     startAction: 'Začni kviz',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
@@ -111,6 +115,30 @@ export const gameText = {
     leaderboard: {
       scoreNote: 'Uvrstitev določa število uganjenih držav, pri enakem številu hitrejši čas.',
       pointsLabel: 'od 10 zadetkov',
+    },
+  },
+  // Besedila načina Poslušaj in poišči
+  listenAndFind: {
+    prompt: 'Kateri kraj opisuje posnetek?',
+    playLabel: 'Poslušaj opis',
+    replayLabel: 'Poslušaj znova',
+    loading: 'Priprava posnetka…',
+    speaking: 'Predvajanje…',
+    unavailable: 'Predvajanje ni na voljo, zato opis preberi.',
+    checkingLabel: 'Preverjanje…',
+    correctLocation: 'Pravilna lokacija',
+    feedback: {
+      correct: 'Pravilno',
+      close: 'Delno pravilno',
+      incorrect: 'Napačno',
+    },
+    feedbackDistance: (label: string, distance: string) => `${label} · ${distance}`,
+    results: {
+      resultMessage: (correctAnswers: number, totalQuestions: number) =>
+        `Pravilni odgovori: ${correctAnswers} od ${totalQuestions}. Rezultat tega načina se ne shrani na lestvico.`,
+    },
+    errors: {
+      questionExpired: 'Vprašanje je poteklo ali je bilo že preverjeno. Končaj igro in začni novo.',
     },
   },
   // Besedila načina Časovni izziv
