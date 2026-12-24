@@ -128,6 +128,7 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `npm run db:check` | Preveri povezavo z bazo in tabelo `users` |
 | `npm run check:timed-challenge` | Preizkusi časovni izziv od začetka do konca prek zagnanega API-ja (glej spodaj) |
 | `npm run check:profile` | Preizkusi API uporabniškega profila prek zagnanega API-ja (glej spodaj) |
+| `npm run check:location-game` | Preizkusi igri Listen and find in Read and locate z rezultati, lestvico in profilom (glej spodaj) |
 | `npm run typecheck` | Preveri tipe v TypeScriptu |
 
 ## Sprememba sheme
@@ -188,7 +189,7 @@ Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
 | --- | --- | --- |
 | `id` | uuid | Ustvari ga baza |
 | `user_id` | uuid | Uporabnik iz `users`, ob izbrisu uporabnika se izbrišejo tudi njegovi rezultati |
-| `game_mode` | enum | `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes` ali `timed_challenge` |
+| `game_mode` | enum | `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes`, `timed_challenge`, `listen_and_find` ali `read_and_locate` |
 | `score` | integer | Točke, najmanj 0 |
 | `correct_answers` | integer | Število pravilnih odgovorov, najmanj 0 |
 | `duration_ms` | integer | Čas igranja brez pavz v milisekundah, najmanj 0 |
@@ -211,10 +212,12 @@ Rezultat shrani `POST /api/results`. Uporabnik je vedno tisti iz žetona, telo z
 | 5 | `islands` | 10000 | 10 |
 | 6 | `lakes` | 10000 | 10 |
 | 7 | `timed_challenge` | 40000 | 40 |
+| 8 | `listen_and_find` | 10000 | 10 |
+| 9 | `read_and_locate` | 10000 | 10 |
 
 Vse vrednosti morajo biti nenegativna cela števila. Odgovori: `201` s shranjenim rezultatom, `400` pri neveljavnem vnosu, `401` brez veljavnega žetona.
 
-Način 7 (časovni izziv) `POST /api/results` zavrne s `400`, ker rezultat izračuna in shrani strežnik ob koncu igre.
+Načine 7 (časovni izziv), 8 (Listen and find) in 9 (Read and locate) `POST /api/results` zavrne s `400`, ker rezultat izračuna in shrani strežnik ob koncu igre.
 
 ## Lestvica
 
@@ -369,6 +372,70 @@ npm run check:timed-challenge
 
 Preizkus ustvari dva testna uporabnika in preveri začetek igre, mešana vprašanja, pravilne in napačne odgovore, ponovne odgovore, dostop do tuje igre, odgovor po roku (rok premakne neposredno v bazi), podvojene rezultate, lestvico in obstoječe načine igre. Na koncu testne uporabnike izbriše skupaj z njihovimi rezultati. Drug naslov API-ja nastaviš z `API_URL`.
 
+## Igri Listen and find in Read and locate
+
+Obe igri uporabljata isto zaledje (`src/routes/locationGame.ts`), razlikujeta se po temi opisov (`geography` ali `read_and_locate`) in načinu igre (8 ali 9). Poti so pod `/api/listen-and-find` in `/api/read-and-locate`. Igro vodi strežnik v pomnilniku: izbere opise, si zapomni težavnost, izračuna točke vsakega odgovora in ob koncu sam izračuna in shrani rezultat.
+
+### Začetek
+
+`GET /api/listen-and-find?difficulty=medium` (ali `/api/read-and-locate`) začne igro z 10 naključnimi opisi. `difficulty` je `easy`, `medium` (privzeto) ali `hard`, drugače `400`. Prijava ni obvezna: z veljavnim žetonom igra pripada prijavljenemu igralcu, brez njega gre za gostovo igro.
+
+```json
+{ "gameId": "4f1c…", "difficulty": "medium", "questions": [{ "id": "9b2e…", "prompt": "This Nordic capital…" }] }
+```
+
+Vprašanja nimajo pravilnega odgovora ali imena kraja, `id` je začasen identifikator.
+
+### Odgovor
+
+`POST /api/listen-and-find/check` s telesom `{ "questionId": "9b2e…", "answer": { "lng": 24.9, "lat": 60.2 } }` vrne `{ correctAnswer, correctness, points, distanceKm }`. Točke se vedno izračunajo s težavnostjo, izbrano ob začetku igre. Polje `difficulty` ni obvezno; če je poslano, mora biti veljavno in enako težavnosti igre, drugače `400`. Na vsako vprašanje je mogoče odgovoriti enkrat (`409`), neznano ali poteklo vprašanje vrne `404`.
+
+### Zaključek
+
+`POST /api/listen-and-find/finish` zahteva prijavo. Telo:
+
+```json
+{ "gameId": "4f1c…", "durationMs": 95300 }
+```
+
+Strežnik sešteje točke odgovorov in prešteje pravilne odgovore (`correctness` je `yes`), rezultat shrani v `game_results` s težavnostjo ob začetku igre in vrne:
+
+```json
+{ "id": "…", "gameModeId": 8, "difficulty": "medium", "score": 6120, "correctAnswers": 5, "durationMs": 95300, "createdAt": "…" }
+```
+
+| Status | Pomen |
+| --- | --- |
+| `201` | Rezultat je shranjen |
+| `200` | Rezultat je bil že shranjen ali se shranjuje, vrne isti rezultat |
+| `400` | Neveljavno telo ali igra še ni končana (niso odgovorjena vsa vprašanja) |
+| `401` | Brez veljavnega žetona |
+| `403` | Igra pripada drugemu igralcu |
+| `404` | Igra ne obstaja ali je potekla |
+| `500` | Napaka pri pisanju v bazo, igra ostane in zaključek lahko ponoviš |
+
+- **Lastništvo:** igra prijavljenega igralca pripada temu igralcu. Gostovo igro zaključi prvi prijavljeni igralec, ki jo uspešno shrani, nato pripada njemu.
+- **Podvojeni in sočasni zaključki:** shranjen rezultat ostane v igri, zato ponovljen zaključek, tudi po izgubljenem odgovoru, vrne isti rezultat. Sočasni zaključki počakajo na isto shranjevanje, v bazo se zapiše en rezultat.
+- **Napaka baze:** igra se ne odstrani, dokler zapis v bazo ne uspe, zato je zaključek mogoče ponoviti.
+- **Čas:** `durationMs` izmeri odjemalec brez pavz, tako kot pri načinih 1 do 6. Strežnik ga omeji s časom od začetka igre, zato ne more biti daljši od dejanske igre, lahko pa je krajši od resničnega.
+- **Potek:** igra in njena vprašanja veljajo 30 minut od začetka. Shranjen rezultat ostane na voljo za ponovljen zaključek še 30 minut po shranjevanju.
+
+### Omejitve
+
+- Igre so samo v pomnilniku procesa. Ob ponovnem zagonu API-ja se nedokončane in še neshranjene igre izgubijo, deluje pa samo z enim procesom API-ja.
+- Čas igre pošlje odjemalec, zato ga lahko igralec skrajša in tako izboljša uvrstitev pri enakem številu točk.
+- Začetek igre ne zahteva prijave, zato število iger v pomnilniku omejuje samo 30-minutni potek.
+
+### Preizkus
+
+Ko so migracije in seed izvedeni, zaženi:
+
+```bash
+npm run check:location-game
+```
+
+Preizkus sam zažene API na naključnih vratih in za obe igri preveri težavnost ob začetku in pri odgovorih, točke, ki jih izračuna strežnik, nedokončane in dokončane igre, ponovljene in sočasne zaključke, prijavo in lastništvo, gostove igre, potekle igre (premakne uro igre), napake pri pisanju v bazo (simulira jih) ter rezultate na lestvici in v profilu. Na koncu testne uporabnike izbriše skupaj z njihovimi rezultati.
+
 ## Uporabniški profil
 
 Endpointi vrnejo podatke **samo prijavljenega uporabnika**. Uporabnik je vedno tisti iz žetona, parametra za izbiro drugega uporabnika ni, zato do tujih podatkov ni mogoče priti. Vsi endpointi potrebujejo glavo `Authorization: Bearer ...`.
@@ -486,16 +553,16 @@ Authorization: Bearer eyJhbGciOi...
 }
 ```
 
-(V primeru sta prikazana samo prva dva od sedmih načinov.)
+(V primeru sta prikazana samo prva dva od devetih načinov.)
 
-- Vedno vrne **vseh 7 načinov**, razvrščenih po `gameModeId` (1 Glavna mesta, 2 Države in regije, 3 Ugotovi državo, 4 Mesta, 5 Otoki, 6 Jezera, 7 Časovni izziv). Načini brez iger imajo `gamesPlayed: 0`, vsote `0`, povprečja in najboljše vrednosti pa `null`.
+- Vedno vrne **vseh 9 načinov**, razvrščenih po `gameModeId` (1 Glavna mesta, 2 Države in regije, 3 Ugotovi državo, 4 Mesta, 5 Otoki, 6 Jezera, 7 Časovni izziv, 8 Poslušaj in poišči, 9 Preberi in poišči). Načini brez iger imajo `gamesPlayed: 0`, vsote `0`, povprečja in najboljše vrednosti pa `null`.
 - **To so načini igre, ne kategorije vprašanj.** V `game_results` so shranjeni samo končni rezultati iger, ne posamezni odgovori, zato statistike po kategorijah vprašanj ni. Časovni izziv meša vprašanja iz vseh kategorij in je en način.
 - Vse težavnosti (`easy`, `medium`, `hard`) istega načina so združene. Težavnost posamezne igre je v zgodovini.
 
 | Polje | Tip | Izračun |
 | --- | --- | --- |
 | `gameModeId` | number | Številka načina, enaka kot v `GAME_MODES` na frontendu in pri lestvici |
-| `gameMode` | string | Oznaka načina: `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes`, `timed_challenge` |
+| `gameMode` | string | Oznaka načina: `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes`, `timed_challenge`, `listen_and_find`, `read_and_locate` |
 | `name` | string | Slovensko ime načina |
 | `maxScore` | number | Največ točk v eni igri tega načina; uporabno za vrstico napredka (`bestScore / maxScore`). Pri časovnem izzivu (40000) je to teoretična meja vseh 40 vprašanj |
 | `gamesPlayed` | number | Število končanih iger v načinu |

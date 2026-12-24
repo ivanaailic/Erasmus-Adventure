@@ -96,6 +96,34 @@ export interface CheckReadAndLocateAnswer {
   difficulty?: Difficulty;
 }
 
+// Igri z angleškimi opisi: težavnost se shrani ob začetku, rezultat izračuna in shrani strežnik
+export interface ListenAndFindGame {
+  gameId: string;
+  difficulty: Difficulty;
+  questions: ListenAndFindQuestion[];
+}
+
+export interface ReadAndLocateGame {
+  gameId: string;
+  difficulty: Difficulty;
+  questions: ReadAndLocateQuestion[];
+}
+
+export interface FinishDescriptionGame {
+  gameId: string;
+  durationMs: number;
+}
+
+export interface DescriptionGameResult {
+  id: string;
+  gameModeId: number;
+  difficulty: Difficulty;
+  score: number;
+  correctAnswers: number;
+  durationMs: number;
+  createdAt: string;
+}
+
 export interface CountryGuessQuestion extends Question {
   mapCountries: string[];
 }

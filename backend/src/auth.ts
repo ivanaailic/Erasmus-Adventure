@@ -36,6 +36,15 @@ const readUserId = (header = "") => {
   }
 };
 
+// Prijava ni obvezna: z veljavnim žetonom pot dobi uporabnika v res.locals.userId, sicer gre za gosta
+export const optionalAuth: RequestHandler = (req, res, next) => {
+  const userId = readUserId(req.headers.authorization);
+  if (userId) {
+    res.locals.userId = userId;
+  }
+  next();
+};
+
 // Poti za tem middlewarom dobijo prijavljenega uporabnika v res.locals.userId
 export const requireAuth: RequestHandler = (req, res, next) => {
   const userId = readUserId(req.headers.authorization);

@@ -78,6 +78,13 @@
       "when": 1797944087524,
       "tag": "0010_english_contents",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798122108253,
+      "tag": "0011_add_english_game_modes",
+      "breakpoints": true
     }
   ]
 }

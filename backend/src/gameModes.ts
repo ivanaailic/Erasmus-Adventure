@@ -63,6 +63,20 @@ export const gameModes: Record<
     maxCorrectAnswers: TIMED_CHALLENGE_QUESTIONS,
     serverOnly: true,
   },
+  8: {
+    mode: "listen_and_find",
+    maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+    maxCorrectAnswers: QUESTIONS_PER_GAME,
+    serverOnly: true,
+  },
+  9: {
+    mode: "read_and_locate",
+    maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+    maxCorrectAnswers: QUESTIONS_PER_GAME,
+    serverOnly: true,
+  },
 };
 
 export const TIMED_CHALLENGE_GAME_MODE_ID = 7;
+export const LISTEN_AND_FIND_GAME_MODE_ID = 8;
+export const READ_AND_LOCATE_GAME_MODE_ID = 9;

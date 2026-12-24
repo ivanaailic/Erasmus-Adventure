@@ -10,7 +10,7 @@ Igra temelji na **interaktivnem zemljevidu Evrope** v obliki globusa, ki ga lahk
 
 Po vsakem odgovoru igra pokaže pravilno lokacijo, oddaljenost in **zanimivost** o kraju, zato se igralec uči sproti, tudi ko odgovori napačno. Vsa besedila v igri so v slovenščini.
 
-Igra ponuja sedem načinov z različnimi vrstami nalog, tri težavnostne stopnje, uporabniške račune in lestvice najboljših rezultatov.
+Igra ponuja devet načinov z različnimi vrstami nalog, tri težavnostne stopnje, uporabniške račune in lestvice najboljših rezultatov.
 
 ## Kako poteka igra
 
@@ -36,6 +36,8 @@ Z gumboma zgoraj levo lahko igro **začasno ustaviš** (‖, nato jo nadaljuješ
 | 5 | Otoki | Poišči evropski otok | 10 | do 1000 na vprašanje |
 | 6 | Jezera | Poišči evropsko jezero | 10 | do 1000 na vprašanje |
 | 7 | Časovni izziv | Čim več mešanih vprašanj v 60 sekundah | do 40 | do 1000 na vprašanje |
+| 8 | Poslušaj in poišči | Poslušaj angleški opis kraja in ga poišči | 10 | do 1000 na vprašanje |
+| 9 | Preberi in poišči | Preberi angleški opis kraja na ravni B2 in ga poišči | 10 | do 1000 na vprašanje |
 
 ### 1. Glavna mesta
 
@@ -140,14 +142,14 @@ Backend ima API za profil prijavljenega uporabnika:
 
 - osnovni podatki: uporabniško ime, e-pošta in datum registracije;
 - splošna statistika: število iger, skupne, povprečne in najboljše točke, pravilni odgovori, skupni čas igranja in čas zadnje igre;
-- statistika po vseh sedmih načinih igre;
+- statistika po vseh devetih načinih igre;
 - zgodovina iger od najnovejše, po straneh.
 
 Stran profila na frontendu še ni izdelana.
 
 ## Poštena igra
 
-Pri načinih Ugotovi državo in Časovni izziv igro vodi **strežnik**: izbere vprašanja, preveri odgovore, meri čas in izračuna rezultat. Odjemalec pravilnega odgovora ne vidi vnaprej. Rezultat Časovnega izziva shrani strežnik sam, zato ga ni mogoče poslati ponarejenega. Pri ostalih načinih strežnik preveri, da so poslane točke v dovoljenem razponu.
+Pri načinih Ugotovi državo in Časovni izziv igro vodi **strežnik**: izbere vprašanja, preveri odgovore, meri čas in izračuna rezultat. Odjemalec pravilnega odgovora ne vidi vnaprej. Rezultat Časovnega izziva shrani strežnik sam, zato ga ni mogoče poslati ponarejenega. Tudi pri načinih Poslušaj in poišči ter Preberi in poišči strežnik sam sešteje točke in shrani rezultat s težavnostjo, izbrano ob začetku igre; čas igre brez pavz pošlje odjemalec. Pri ostalih načinih strežnik preveri, da so poslane točke v dovoljenem razponu.
 
 ## Kako so deli povezani
 

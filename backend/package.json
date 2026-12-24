@@ -16,6 +16,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "check:timed-challenge": "tsx src/db/checkTimedChallenge.ts",
     "check:profile": "tsx src/db/checkProfile.ts",
+    "check:location-game": "tsx src/db/checkLocationGame.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

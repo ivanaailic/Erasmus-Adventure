@@ -114,6 +114,8 @@ export type GameData = {
   error: string | null;
   elapsedMs: number;
   countryGuessGameId: string | null;
+  // Igra z angleškimi opisi, ki jo vodi in ob koncu shrani strežnik
+  descriptionGameId: string | null;
 };
 
 export type GameAction =
@@ -121,7 +123,13 @@ export type GameAction =
   | { type: "phase"; phase: GamePhase }
   | { type: "error"; message: string | null }
   | { type: "loading"; modeId: number | null }
-  | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string }
+  | {
+      type: "modeLoaded";
+      mode: GameMode;
+      questions: GameData["questions"];
+      countryGuessGameId?: string;
+      descriptionGameId?: string;
+    }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | {
       type: "submitAnswer";
@@ -153,6 +161,7 @@ export const initialGameData = (phase: GamePhase = "ready"): GameData => ({
   error: null,
   elapsedMs: 0,
   countryGuessGameId: null,
+  descriptionGameId: null,
 });
 
 export const gameReducer = (state: GameData, action: GameAction): GameData => {
@@ -172,6 +181,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         activeMode: action.mode,
         questions: action.questions,
         countryGuessGameId: action.countryGuessGameId ?? null,
+        descriptionGameId: action.descriptionGameId ?? null,
       };
     case "selectAnswer":
       return {
