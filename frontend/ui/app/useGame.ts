@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
 import type { ReactNode } from "react";
-import { QuestionType, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question } from "@/api/types";
+import { QuestionType, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question, type ReadAndLocateQuestion } from "@/api/types";
 import type { EuropeMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 import type { ModeIconName } from "./ModeIcon";
@@ -70,13 +70,21 @@ export const GAME_MODES = [
     icon: "headphones",
     display: { country: true },
   },
+  {
+    // Angleške opise in preverjanje odgovorov ima strežnik na svojih poteh
+    id: 9,
+    kind: "readAndLocate",
+    ...gameText.modes.readAndLocate,
+    icon: "book",
+    display: { country: true },
+  },
 ] satisfies ({
   id: number;
   name: string;
   description: string;
   icon: ModeIconName;
   display: EuropeMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" }))[];
+} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" } | { kind: "readAndLocate" }))[];
 
 export type GameMode = (typeof GAME_MODES)[number];
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
@@ -94,7 +102,7 @@ export type QuestionResult = {
 export type GameData = {
   phase: GamePhase;
   activeMode: GameMode | null;
-  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion)[];
+  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion)[];
   points: number;
   correctAnswers: number;
   questionResults: QuestionResult[];
