@@ -1,6 +1,10 @@
 import { requestJson } from './api';
 import type {
   CheckListenAndFindAnswer,
+  DescriptionGameResult,
+  Difficulty,
+  FinishDescriptionGame,
+  ListenAndFindGame,
   ListenAndFindQuestion,
   LngLat,
   QuestionAnswerFeedback,
@@ -16,17 +20,36 @@ const isLngLat = (value: unknown): value is LngLat => isRecord(value) && isNumbe
 const isCorrectness = (value: unknown): value is QuestionAnswerFeedback['correctness'] =>
   value === 'yes' || value === 'no' || value === 'partially';
 
+const isDifficulty = (value: unknown): value is Difficulty =>
+  value === 'easy' || value === 'medium' || value === 'hard';
+
 const isQuestion = (value: unknown): value is ListenAndFindQuestion =>
   isRecord(value) && typeof value.id === 'string' && typeof value.prompt === 'string';
 
-export const getListenAndFindQuestions = async (): Promise<ListenAndFindQuestion[]> => {
-  const data = await requestJson('/listen-and-find');
+const isResult = (value: unknown): value is DescriptionGameResult =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  isNumber(value.gameModeId) &&
+  isDifficulty(value.difficulty) &&
+  isNumber(value.score) &&
+  isNumber(value.correctAnswers) &&
+  isNumber(value.durationMs) &&
+  typeof value.createdAt === 'string';
 
-  if (!Array.isArray(data) || !data.every(isQuestion)) {
+export const getListenAndFindQuestions = async (difficulty: Difficulty): Promise<ListenAndFindGame> => {
+  const data = await requestJson(`/listen-and-find?difficulty=${difficulty}`);
+
+  if (
+    !isRecord(data) ||
+    typeof data.gameId !== 'string' ||
+    !isDifficulty(data.difficulty) ||
+    !Array.isArray(data.questions) ||
+    !data.questions.every(isQuestion)
+  ) {
     throw new TypeError('Invalid listen and find questions returned by the API');
   }
 
-  return data;
+  return { gameId: data.gameId, difficulty: data.difficulty, questions: data.questions };
 };
 
 export const checkListenAndFindAnswer = async (
@@ -54,4 +77,18 @@ export const checkListenAndFindAnswer = async (
     points: data.points,
     distanceKm: data.distanceKm,
   };
+};
+
+export const finishListenAndFindGame = async (game: FinishDescriptionGame): Promise<DescriptionGameResult> => {
+  const data = await requestJson('/listen-and-find/finish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(game),
+  });
+
+  if (!isResult(data)) {
+    throw new TypeError('Invalid listen and find result returned by the API');
+  }
+
+  return data;
 };

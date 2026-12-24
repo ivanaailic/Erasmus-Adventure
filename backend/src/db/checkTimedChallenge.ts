@@ -9,7 +9,7 @@ import {
   timedChallengeRounds,
   users,
 } from "./schema.js";
-import { TIMED_CHALLENGE } from "../gameModes.js";
+import { gameModes, TIMED_CHALLENGE } from "../gameModes.js";
 import { scoreQuestion } from "../scoring.js";
 
 // Preizkus časovnega izziva od začetka do konca prek pravega API-ja.
@@ -290,7 +290,8 @@ try {
   for (const gameModeId of [1, 2, 3, 4, 5, 6]) {
     check((await request("GET", `/leaderboard?gameModeId=${gameModeId}`)).status === 200, `lestvica načina ${gameModeId} deluje`);
   }
-  check((await request("GET", "/leaderboard?gameModeId=8")).status === 400, "neznan način vrne 400");
+  const unknownGameModeId = Math.max(...Object.keys(gameModes).map(Number)) + 1;
+  check((await request("GET", `/leaderboard?gameModeId=${unknownGameModeId}`)).status === 400, "neznan način vrne 400");
 
   console.log("\n— Obstoječi načini igre");
   for (const type of ["cities", "countries", "towns", "islands", "lakes"]) {

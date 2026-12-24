@@ -137,10 +137,6 @@ export const gameText = {
       incorrect: 'Napačno',
     },
     feedbackDistance: (label: string, distance: string) => `${label} · ${distance}`,
-    results: {
-      resultMessage: (correctAnswers: number, totalQuestions: number) =>
-        `Pravilni odgovori: ${correctAnswers} od ${totalQuestions}. Rezultat tega načina se ne shrani na lestvico.`,
-    },
     errors: {
       questionExpired: 'Vprašanje je poteklo ali je bilo že preverjeno. Končaj igro in začni novo.',
     },
@@ -158,10 +154,6 @@ export const gameText = {
     },
     feedbackDistance: (label: string, distance: string, points: number) =>
       `${label} · ${distance} · ${points} točk`,
-    results: {
-      resultMessage: (correctAnswers: number, totalQuestions: number) =>
-        `Pravilni odgovori: ${correctAnswers} od ${totalQuestions}. Rezultat tega načina se ne shrani na lestvico.`,
-    },
     errors: {
       questionExpired: 'Vprašanje je poteklo ali je bilo že preverjeno. Končaj igro in začni novo.',
     },

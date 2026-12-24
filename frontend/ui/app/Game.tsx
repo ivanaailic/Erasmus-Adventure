@@ -37,8 +37,16 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
-import { checkListenAndFindAnswer, getListenAndFindQuestions } from '@/service/listenAndFindService';
-import { checkReadAndLocateAnswer, getReadAndLocateQuestions } from '@/service/readAndLocateService';
+import {
+  checkListenAndFindAnswer,
+  finishListenAndFindGame,
+  getListenAndFindQuestions,
+} from '@/service/listenAndFindService';
+import {
+  checkReadAndLocateAnswer,
+  finishReadAndLocateGame,
+  getReadAndLocateQuestions,
+} from '@/service/readAndLocateService';
 import { saveGameResult } from '@/service/resultsService';
 import { ApiError } from '@/api/api';
 import type {
@@ -86,14 +94,6 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
-const LISTEN_AND_FIND_SUMMARY_CONTENT: ResultSummaryContent = {
-  ...RESULT_SUMMARY_CONTENT,
-  ...gameText.listenAndFind.results,
-};
-const READ_AND_LOCATE_SUMMARY_CONTENT: ResultSummaryContent = {
-  ...RESULT_SUMMARY_CONTENT,
-  ...gameText.readAndLocate.results,
-};
 const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.timedChallenge.results,
@@ -107,10 +107,7 @@ const TIMED_CHALLENGE_MODE = GAME_MODES.find((mode) => mode.kind === 'timedChall
 const TIMED_CHALLENGE_DIFFICULTY: Difficulty = 'medium';
 const isTimedChallengeMode = (modeId: number) => modeId === TIMED_CHALLENGE_MODE?.id;
 // Vsak način igre ima svojo lestvico, Ugotovi državo šteje zadetke namesto točk
-// Rezultatov načinov Poslušaj in poišči ter Preberi in poišči strežnik še ne podpira, zato lestvice nimata
-const LEADERBOARD_TABS = GAME_MODES.filter(
-  (mode) => mode.kind !== 'listenAndFind' && mode.kind !== 'readAndLocate',
-).map(({ id, name }) => ({
+const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
   id: String(id),
   label: name,
 }));
@@ -371,20 +368,30 @@ function Game() {
       const countryGuessGame = mode.kind === 'countryGuess'
         ? await createCountryGuessGame(difficulty)
         : null;
+      const descriptionGame =
+        mode.kind === 'listenAndFind'
+          ? await getListenAndFindQuestions(difficulty)
+          : mode.kind === 'readAndLocate'
+            ? await getReadAndLocateQuestions(difficulty)
+            : null;
       const questions =
         mode.kind === 'countryGuess'
           ? (countryGuessGame?.questions ?? [])
-          : mode.kind === 'listenAndFind'
-            ? await getListenAndFindQuestions()
-            : mode.kind === 'readAndLocate'
-              ? await getReadAndLocateQuestions()
-              : await getQuestionsForType(mode.type);
+          : mode.kind === 'listenAndFind' || mode.kind === 'readAndLocate'
+            ? (descriptionGame?.questions ?? [])
+            : await getQuestionsForType(mode.type);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
         return;
       }
-      dispatch({ type: 'modeLoaded', mode, questions, countryGuessGameId: countryGuessGame?.id });
+      dispatch({
+        type: 'modeLoaded',
+        mode,
+        questions,
+        countryGuessGameId: countryGuessGame?.id,
+        descriptionGameId: descriptionGame?.gameId,
+      });
     } catch (error) {
       if (requestId === modeRequestId.current) {
         dispatch({
@@ -546,7 +553,7 @@ function Game() {
   // Rezultat končane igre shranimo samo za prijavljenega uporabnika, enkrat na igro
   const saveResult = (result: Omit<GameResultData, 'gameModeId'>) => {
     // Časovni izziv shrani strežnik, POST /api/results ga zavrne
-    if (resultSaved.current || !auth.user || !game.activeMode || isTimedChallenge || isListenAndFind || isReadAndLocate) return;
+    if (resultSaved.current || !auth.user || !game.activeMode || isTimedChallenge) return;
     resultSaved.current = true;
     const requestId = modeRequestId.current;
     const gameModeId = game.activeMode.id;
@@ -556,11 +563,21 @@ function Game() {
 
   selectLeaderboardDifficulty(resultDifficulty);
 
-  saveGameResult({
-    gameModeId,
-    ...result,
-    difficulty: resultDifficulty,  
-  })
+  // Rezultat iger z angleškimi opisi izračuna in shrani strežnik, ponovljen zaključek vrne isti rezultat
+  const descriptionGame = game.descriptionGameId
+    ? { gameId: game.descriptionGameId, durationMs: result.durationMs }
+    : null;
+  const request = descriptionGame
+    ? isReadAndLocate
+      ? finishReadAndLocateGame(descriptionGame)
+      : finishListenAndFindGame(descriptionGame)
+    : saveGameResult({
+        gameModeId,
+        ...result,
+        difficulty: resultDifficulty,
+      });
+
+  request
       .then(() => setLeaderboardVersion((version) => version + 1))
       .catch((error: unknown) => {
         if (requestId === modeRequestId.current) {
@@ -835,15 +852,7 @@ function Game() {
               maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
               questionResults={game.questionResults}
               onReplay={newGame}
-              content={
-                isCountryGuess
-                  ? COUNTRY_GUESS_SUMMARY_CONTENT
-                  : isListenAndFind
-                    ? LISTEN_AND_FIND_SUMMARY_CONTENT
-                    : isReadAndLocate
-                      ? READ_AND_LOCATE_SUMMARY_CONTENT
-                      : RESULT_SUMMARY_CONTENT
-              }
+              content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
               stat={
                 isCountryGuess
                   ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
@@ -1069,7 +1078,7 @@ function Game() {
           )}
         </>
       )}
-      {(!game.activeMode || (isQuizComplete && !isCountryGuess && !isListenAndFind && !isReadAndLocate)) && (
+      {(!game.activeMode || (isQuizComplete && !isCountryGuess)) && (
         <Leaderboards
           entries={leaderboards}
           currentPlayerName={currentPlayer}

@@ -20,6 +20,8 @@ const gameModeNames: Record<GameMode, string> = {
   islands: "Otoki",
   lakes: "Jezera",
   timed_challenge: "Časovni izziv",
+  listen_and_find: "Poslušaj in poišči",
+  read_and_locate: "Preberi in poišči",
 };
 
 // Oznaka načina iz baze nazaj v številko načina, ki jo uporablja frontend

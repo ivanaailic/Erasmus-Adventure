@@ -121,6 +121,8 @@ export const gameMode = pgEnum("game_mode", [
   "islands",
   "lakes",
   "timed_challenge",
+  "listen_and_find",
+  "read_and_locate",
 ]);
 
 export const gameResults = pgTable(
