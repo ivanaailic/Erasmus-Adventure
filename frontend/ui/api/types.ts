@@ -84,6 +84,18 @@ export interface CheckListenAndFindAnswer {
   difficulty?: Difficulty;
 }
 
+// Preberi in poišči: strežnik pošlje samo angleški opis in začasni identifikator, brez imena kraja
+export interface ReadAndLocateQuestion {
+  id: string;
+  prompt: string;
+}
+
+export interface CheckReadAndLocateAnswer {
+  questionId: string;
+  answer: LngLat;
+  difficulty?: Difficulty;
+}
+
 export interface CountryGuessQuestion extends Question {
   mapCountries: string[];
 }

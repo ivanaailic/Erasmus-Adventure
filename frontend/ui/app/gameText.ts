@@ -39,6 +39,10 @@ export const gameText = {
       name: 'Poslušaj in poišči',
       description: 'Poslušaj angleški opis kraja in ga poišči na zemljevidu.',
     },
+    readAndLocate: {
+      name: 'Preberi in poišči',
+      description: 'Preberi angleški opis kraja in ga poišči na zemljevidu.',
+    },
     startAction: 'Začni kviz',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
@@ -133,6 +137,27 @@ export const gameText = {
       incorrect: 'Napačno',
     },
     feedbackDistance: (label: string, distance: string) => `${label} · ${distance}`,
+    results: {
+      resultMessage: (correctAnswers: number, totalQuestions: number) =>
+        `Pravilni odgovori: ${correctAnswers} od ${totalQuestions}. Rezultat tega načina se ne shrani na lestvico.`,
+    },
+    errors: {
+      questionExpired: 'Vprašanje je poteklo ali je bilo že preverjeno. Končaj igro in začni novo.',
+    },
+  },
+  // Besedila načina Preberi in poišči
+  readAndLocate: {
+    prompt: 'Kateri kraj opisuje besedilo?',
+    descriptionLabel: 'Angleški opis kraja',
+    checkingLabel: 'Preverjanje…',
+    correctLocation: 'Pravilna lokacija',
+    feedback: {
+      correct: 'Pravilno',
+      close: 'Delno pravilno',
+      incorrect: 'Napačno',
+    },
+    feedbackDistance: (label: string, distance: string, points: number) =>
+      `${label} · ${distance} · ${points} točk`,
     results: {
       resultMessage: (correctAnswers: number, totalQuestions: number) =>
         `Pravilni odgovori: ${correctAnswers} od ${totalQuestions}. Rezultat tega načina se ne shrani na lestvico.`,

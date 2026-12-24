@@ -49,6 +49,13 @@ const ICON_PATHS = {
       <path d="M4 14.5h3v6H5.5A1.5 1.5 0 0 1 4 19ZM20 14.5h-3v6h1.5A1.5 1.5 0 0 0 20 19Z" />
     </>
   ),
+  // Odprta knjiga za branje opisov
+  book: (
+    <>
+      <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
+      <path d="M12 6.5v13" />
+    </>
+  ),
   // Kaplja vode
   lake: <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z" />,
 };
