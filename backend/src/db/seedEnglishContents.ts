@@ -20,6 +20,8 @@ function expression(
 export const LISTEN_AND_FIND_TOPIC = "geography";
 // Daljši opisi na ravni B2 za igro Read and locate
 export const READ_AND_LOCATE_TOPIC = "read_and_locate";
+// Povedi za igro Build a sentence
+export const BUILD_A_SENTENCE_TOPIC = "build_a_sentence";
 
 // Pomožna funkcija za ustvarjanje opisov krajev
 function place(

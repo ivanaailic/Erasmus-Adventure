@@ -66,6 +66,7 @@ try {
           english: sql`excluded.english`,
           slovenian: sql`excluded.slovenian`,
           questionId: sql`excluded.question_id`,
+          acceptedOrders: sql`excluded.accepted_orders`,
         },
       });
   });

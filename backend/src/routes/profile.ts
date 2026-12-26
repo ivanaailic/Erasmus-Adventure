@@ -22,6 +22,7 @@ const gameModeNames: Record<GameMode, string> = {
   timed_challenge: "Časovni izziv",
   listen_and_find: "Poslušaj in poišči",
   read_and_locate: "Preberi in poišči",
+  build_a_sentence: "Sestavi poved",
 };
 
 // Oznaka načina iz baze nazaj v številko načina, ki jo uporablja frontend

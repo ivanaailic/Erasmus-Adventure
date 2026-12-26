@@ -123,6 +123,7 @@ export const gameMode = pgEnum("game_mode", [
   "timed_challenge",
   "listen_and_find",
   "read_and_locate",
+  "build_a_sentence",
 ]);
 
 export const gameResults = pgTable(
@@ -206,6 +207,7 @@ export const timedChallengeRounds = pgTable(
 export const englishContentType = pgEnum("english_content_type", [
   "expression",
   "place_description",
+  "sentence",
 ]);
 
 // Angleške vsebine za nove načine igre
@@ -215,6 +217,8 @@ export const englishContents = pgTable("english_contents", {
   topic: text("topic").notNull(),
   english: text("english").notNull(),
   slovenian: text("slovenian"),
+  // Pri povedih: drugi pravilni vrstni redi istih besed poleg povedi v stolpcu english
+  acceptedOrders: text("accepted_orders").array().notNull().default(sql`'{}'::text[]`),
 
   questionId: integer("question_id")
     .references(() => questions.id, { onDelete: "cascade" }),
