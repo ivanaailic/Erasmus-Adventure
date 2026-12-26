@@ -151,6 +151,25 @@ export interface DescriptionGameResult {
   createdAt: string;
 }
 
+// Angleški izraz iz GET /english-contents
+export interface EnglishExpression {
+  id: string;
+  type: 'expression';
+  topic: string;
+  english: string;
+  slovenian: string | null;
+}
+
+// Say it: Europe: imena krajev, vsakdanje fraze ali oboje
+export type SayItCategory = 'places' | 'phrases' | 'mixed';
+
+export interface SayItQuestion {
+  id: string;
+  kind: 'place' | 'phrase';
+  english: string;
+  slovenian: string | null;
+}
+
 export interface CountryGuessQuestion extends Question {
   mapCountries: string[];
 }

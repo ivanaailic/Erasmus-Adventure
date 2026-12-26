@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
 import type { ReactNode } from "react";
-import { QuestionType, type BuildSentenceQuestion, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question, type ReadAndLocateQuestion } from "@/api/types";
+import { QuestionType, type BuildSentenceQuestion, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question, type ReadAndLocateQuestion, type SayItQuestion } from "@/api/types";
 import type { EuropeMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 import type { ModeIconName } from "./ModeIcon";
@@ -86,13 +86,21 @@ export const GAME_MODES = [
     icon: "sentence",
     display: {},
   },
+  {
+    // Izgovorjeno besedilo prepozna brskalnik, preverjanje in točke so na odjemalcu
+    id: 11,
+    kind: "sayIt",
+    ...gameText.modes.sayIt,
+    icon: "microphone",
+    display: {},
+  },
 ] satisfies ({
   id: number;
   name: string;
   description: string;
   icon: ModeIconName;
   display: EuropeMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" } | { kind: "readAndLocate" } | { kind: "buildSentence" }))[];
+} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" } | { kind: "readAndLocate" } | { kind: "buildSentence" } | { kind: "sayIt" }))[];
 
 export type GameMode = (typeof GAME_MODES)[number];
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
@@ -110,7 +118,7 @@ export type QuestionResult = {
 export type GameData = {
   phase: GamePhase;
   activeMode: GameMode | null;
-  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion)[];
+  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion | SayItQuestion)[];
   points: number;
   correctAnswers: number;
   questionResults: QuestionResult[];

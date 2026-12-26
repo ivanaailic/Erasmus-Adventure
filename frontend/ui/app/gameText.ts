@@ -46,6 +46,10 @@ export const gameText = {
       name: 'Sestavi poved',
       description: 'Iz premešanih angleških besed sestavi pravilno poved o Evropi.',
     },
+    sayIt: {
+      name: 'Say it: Europe',
+      description: 'Poslušaj in na glas povej angleška imena evropskih krajev ali vsakdanje fraze.',
+    },
     startAction: 'Začni kviz',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
@@ -200,6 +204,78 @@ export const gameText = {
       noSentences: 'Povedi za ta način igre še niso na voljo.',
       questionExpired: 'Poved je potekla ali je bila že preverjena. Končaj igro in začni novo.',
       otherPlayer: 'Igra pripada drugemu računu ali je prijava potekla. Končaj igro in začni novo.',
+    },
+  },
+  // Besedila načina Say it: Europe
+  sayIt: {
+    chooseCategoryTitle: 'Kaj želiš vaditi?',
+    chooseCategoryDescription: 'Izberi skupino angleških izrazov. Za govorjenje potrebuješ mikrofon.',
+    categories: {
+      places: {
+        name: 'Mesta in države',
+        description: 'Angleška imena evropskih mest in držav.',
+      },
+      phrases: {
+        name: 'Vsakdanje fraze',
+        description: 'Uporabne fraze za študij in življenje v tujini.',
+      },
+      mixed: {
+        name: 'Mešano',
+        description: 'Imena krajev in vsakdanje fraze v isti igri.',
+      },
+    },
+    label: (questionNumber: number, totalQuestions: number) => `Izraz ${questionNumber} od ${totalQuestions}`,
+    playLabel: 'Poslušaj izgovarjavo',
+    replayLabel: 'Poslušaj znova',
+    loading: 'Priprava posnetka…',
+    speaking: 'Predvajanje…',
+    playbackUnavailable: 'Predvajanje izgovarjave v tem brskalniku ni na voljo.',
+    speakLabel: 'Govori',
+    stopLabel: 'Končaj snemanje',
+    cancelLabel: 'Prekliči',
+    retryLabel: 'Poskusi znova',
+    recognitionStatus: {
+      starting: 'Priprava mikrofona… Če brskalnik vpraša, dovoli uporabo.',
+      listening: 'Poslušam… Povej izraz v angleščini.',
+      processing: 'Prepoznavanje govora…',
+    },
+    recognitionErrors: {
+      noSpeech: 'Govora ni bilo mogoče prepoznati. Poskusi znova.',
+      notAllowed: 'Dostop do mikrofona ni dovoljen. Omogoči ga v nastavitvah brskalnika in poskusi znova.',
+      noMicrophone: 'Mikrofona ni bilo mogoče uporabiti. Preveri, ali je priključen, in poskusi znova.',
+      network: 'Povezava s storitvijo za prepoznavanje govora ni uspela. Preveri internetno povezavo.',
+      unavailable: 'Prepoznavanje angleškega govora v tem brskalniku ni na voljo. Poskusi z drugim brskalnikom.',
+      failed: 'Prepoznavanje govora je bilo prekinjeno. Poskusi znova.',
+    },
+    recognitionUnsupported:
+      'Ta brskalnik ne podpira prepoznavanja govora. Izgovarjavo lahko poslušaš in vadiš, vendar brez točk in shranjenega rezultata.',
+    recognitionNote: 'Preveri se samo prepoznano besedilo, ne naglas. Štejejo točke prvega oddanega odgovora.',
+    recognizedLabel: 'Prepoznano:',
+    recognizedAnswer: (answer: string) => `Prepoznano: ${answer}`,
+    expectedLabel: 'Pričakovano:',
+    submitLabel: 'Preveri',
+    skipLabel: 'Preskoči',
+    skippedAnswer: 'Brez odgovora',
+    nextLabel: 'Naprej',
+    finishPracticeLabel: 'Končaj vajo',
+    correct: 'Prepoznano besedilo se ujema.',
+    incorrect: 'Prepoznano besedilo se ne ujema.',
+    skipped: 'Izraz je preskočen.',
+    retryNote: 'Ponovni poskusi so namenjeni vaji in ne prinesejo dodatnih točk.',
+    retryCorrect: 'Tokrat se ujema · brez dodatnih točk',
+    retryIncorrect: 'Še se ne ujema. Poslušaj izgovarjavo in poskusi znova.',
+    results: {
+      heading: 'Konec igre Say it: Europe',
+      questionLabel: (questionNumber: number) => `Izraz ${questionNumber}`,
+      correctAnswerLabel: (answer: string) => `Pričakovano: ${answer}`,
+      resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
+        percentage === 100
+          ? 'Vsi izrazi so bili prepoznani.'
+          : `Prepoznani izrazi: ${correctAnswers} od ${totalQuestions}.`,
+    },
+    errors: {
+      noContent: 'Izrazov za to skupino še ni na voljo.',
+      nothingRecognized: 'Rezultat ni shranjen, ker v igri ni bil prepoznan noben odgovor.',
     },
   },
   // Besedila načina Časovni izziv
