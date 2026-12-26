@@ -109,6 +109,33 @@ export interface ReadAndLocateGame {
   questions: ReadAndLocateQuestion[];
 }
 
+// Sestavi poved: strežnik pošlje premešane besede, pravilne povedi razkrije šele po prvem odgovoru
+export interface BuildSentenceQuestion {
+  id: string;
+  words: string[];
+}
+
+export interface BuildSentenceGame {
+  gameId: string;
+  difficulty: Difficulty;
+  sentences: BuildSentenceQuestion[];
+}
+
+export interface CheckBuildSentenceAnswer {
+  sentenceId: string;
+  // Indeksi besed iz words v vrstnem redu igralca
+  answer: number[];
+  difficulty?: Difficulty;
+}
+
+export interface BuildSentenceFeedback {
+  isCorrect: boolean;
+  points: number;
+  submittedWords: string[];
+  correctSentence: string;
+  acceptedSentences: string[];
+}
+
 export interface FinishDescriptionGame {
   gameId: string;
   durationMs: number;

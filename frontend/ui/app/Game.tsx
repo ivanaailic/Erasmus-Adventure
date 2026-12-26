@@ -47,9 +47,15 @@ import {
   finishReadAndLocateGame,
   getReadAndLocateQuestions,
 } from '@/service/readAndLocateService';
+import {
+  checkBuildSentenceAnswer,
+  finishBuildSentenceGame,
+  getBuildSentenceGame,
+} from '@/service/buildSentenceService';
 import { saveGameResult } from '@/service/resultsService';
 import { ApiError } from '@/api/api';
 import type {
+  BuildSentenceQuestion,
   CountryGuessQuestion,
   Difficulty,
   GameResultData,
@@ -73,6 +79,9 @@ import ListenPrompt from './ListenPrompt';
 import ModeIcon from './ModeIcon';
 import PointsAward from './PointsAward';
 import ReadPrompt from './ReadPrompt';
+import SentencePrompt from './SentencePrompt';
+import sentenceStyles from './SentencePrompt.module.css';
+import { useSentenceRound } from './useSentenceRound';
 import styles from './page.module.css';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
@@ -93,6 +102,11 @@ const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
 const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
+};
+const BUILD_SENTENCE_SUMMARY_CONTENT: ResultSummaryContent = {
+  ...RESULT_SUMMARY_CONTENT,
+  ...gameText.buildSentence.results,
+  correctAnswerLabel: (answer) => gameText.buildSentence.results.correctAnswerLabel(String(answer)),
 };
 const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
@@ -138,10 +152,17 @@ const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const formatDistance = (distanceKm: number) =>
   distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${Math.round(distanceKm)} km`;
 
+type GameQuestion = Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion;
+
+// Povedi imajo premešane besede namesto besedila vprašanja
+const isSentenceQuestion = (question: GameQuestion): question is BuildSentenceQuestion =>
+  'words' in question && Array.isArray(question.words);
+
 // Začasni identifikator (UUID) imajo vprašanja z angleškim opisom; način loči activeMode.kind
 const isDescriptionQuestion = (
-  question: Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion,
-): question is ListenAndFindQuestion | ReadAndLocateQuestion => typeof question.id === 'string';
+  question: GameQuestion,
+): question is ListenAndFindQuestion | ReadAndLocateQuestion =>
+  typeof question.id === 'string' && !isSentenceQuestion(question);
 
 // Samo vprašanja načina Ugotovi državo imajo seznam držav za označevanje na zemljevidu
 const isCountryGuessQuestion = (question: Question): question is CountryGuessQuestion =>
@@ -160,6 +181,7 @@ function Game() {
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+  const sentenceRound = useSentenceRound();
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
   // Prepreči, da bi se rezultat iste igre shranil večkrat
@@ -206,7 +228,13 @@ function Game() {
   const descriptionQuestion = activeQuestion && isDescriptionQuestion(activeQuestion) ? activeQuestion : undefined;
   const listenQuestion = isListenAndFind ? descriptionQuestion : undefined;
   const readQuestion = isReadAndLocate ? descriptionQuestion : undefined;
-  const currentQuestion = activeQuestion && !isDescriptionQuestion(activeQuestion) ? activeQuestion : undefined;
+  const isBuildSentence = game.activeMode?.kind === 'buildSentence';
+  const sentenceQuestion =
+    isBuildSentence && activeQuestion && isSentenceQuestion(activeQuestion) ? activeQuestion : undefined;
+  const currentQuestion =
+    activeQuestion && !isDescriptionQuestion(activeQuestion) && !isSentenceQuestion(activeQuestion)
+      ? activeQuestion
+      : undefined;
   const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
   const isQuizComplete = game.phase === 'completed';
@@ -286,6 +314,7 @@ function Game() {
     checkingAnswer.current = false;
     setIsCheckingAnswer(false);
     resultSaved.current = false;
+    sentenceRound.reset();
     clearMap();
     timed.reset();
     dispatch({ type: 'reset', phase });
@@ -374,12 +403,15 @@ function Game() {
           : mode.kind === 'readAndLocate'
             ? await getReadAndLocateQuestions(difficulty)
             : null;
+      const sentenceGame = mode.kind === 'buildSentence' ? await getBuildSentenceGame(difficulty) : null;
       const questions =
         mode.kind === 'countryGuess'
           ? (countryGuessGame?.questions ?? [])
           : mode.kind === 'listenAndFind' || mode.kind === 'readAndLocate'
             ? (descriptionGame?.questions ?? [])
-            : await getQuestionsForType(mode.type);
+            : mode.kind === 'buildSentence'
+              ? (sentenceGame?.sentences ?? [])
+              : await getQuestionsForType(mode.type);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
@@ -390,13 +422,17 @@ function Game() {
         mode,
         questions,
         countryGuessGameId: countryGuessGame?.id,
-        descriptionGameId: descriptionGame?.gameId,
+        descriptionGameId: descriptionGame?.gameId ?? sentenceGame?.gameId,
       });
     } catch (error) {
       if (requestId === modeRequestId.current) {
+        // Strežnik vrne 503, dokler v bazi ni dovolj povedi
+        const hasNoSentences = mode.kind === 'buildSentence' && error instanceof ApiError && error.status === 503;
         dispatch({
           type: 'error',
-          message: gameText.errors.loadQuestions(errorMessage(error)),
+          message: hasNoSentences
+            ? gameText.buildSentence.errors.noSentences
+            : gameText.errors.loadQuestions(errorMessage(error)),
         });
       }
     } finally {
@@ -407,7 +443,7 @@ function Game() {
   };
 
   const selectMapLocation = (data: EuropeMapClickEvent) => {
-    if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
+    if (game.phase !== 'started' || isCountryGuess || isBuildSentence || isAnswerSubmitted || checkingAnswer.current) {
       return;
     }
     if (isTimedChallenge && (timed.phase !== 'playing' || timed.isSubmitting)) {
@@ -426,6 +462,7 @@ function Game() {
     if (
       game.phase !== 'started' ||
       !activeQuestion ||
+      isSentenceQuestion(activeQuestion) ||
       !game.selectedCoordinates ||
       !answer ||
       isAnswerSubmitted ||
@@ -540,6 +577,66 @@ function Game() {
     }
   };
 
+  // Točke in pravilni odgovor določi samo prvi poskus; ponovni poskusi se preverijo lokalno v useSentenceRound
+  const submitSentence = async () => {
+    if (
+      game.phase !== 'started' ||
+      !sentenceQuestion ||
+      isAnswerSubmitted ||
+      checkingAnswer.current ||
+      sentenceRound.order.length !== sentenceQuestion.words.length
+    ) {
+      return;
+    }
+
+    checkingAnswer.current = true;
+    setIsCheckingAnswer(true);
+    const requestId = ++answerRequestId.current;
+    dispatch({ type: 'error', message: null });
+    try {
+      const result = await checkBuildSentenceAnswer({
+        sentenceId: sentenceQuestion.id,
+        answer: sentenceRound.order,
+        difficulty,
+      });
+      if (requestId !== answerRequestId.current) return;
+
+      sentenceRound.setFeedback(result);
+      dispatch({
+        type: 'submitAnswer',
+        feedback: result.isCorrect ? 'correct' : 'incorrect',
+        result: {
+          prompt: result.submittedWords.join(' '),
+          submittedAnswer: result.isCorrect
+            ? gameText.buildSentence.results.firstAttemptCorrect
+            : gameText.buildSentence.results.firstAttemptIncorrect,
+          correctAnswer: result.correctSentence,
+          isCorrect: result.isCorrect,
+          pointsEarned: result.points,
+          quality: result.isCorrect ? 'good' : 'bad',
+        },
+      });
+    } catch (error) {
+      if (requestId === answerRequestId.current) {
+        const status = error instanceof ApiError ? error.status : null;
+        dispatch({
+          type: 'error',
+          message:
+            status === 404 || status === 409
+              ? gameText.buildSentence.errors.questionExpired
+              : status === 403
+                ? gameText.buildSentence.errors.otherPlayer
+                : gameText.errors.checkAnswer(errorMessage(error)),
+        });
+      }
+    } finally {
+      if (requestId === answerRequestId.current) {
+        checkingAnswer.current = false;
+        setIsCheckingAnswer(false);
+      }
+    }
+  };
+
   // Po odgovoru strežnik takoj vrne naslednje vprašanje, zato gumba za naprej ni
   const submitTimedAnswer = async () => {
     if (!game.selectedCoordinates || !game.selectedAnswer) return;
@@ -568,9 +665,11 @@ function Game() {
     ? { gameId: game.descriptionGameId, durationMs: result.durationMs }
     : null;
   const request = descriptionGame
-    ? isReadAndLocate
-      ? finishReadAndLocateGame(descriptionGame)
-      : finishListenAndFindGame(descriptionGame)
+    ? isBuildSentence
+      ? finishBuildSentenceGame(descriptionGame)
+      : isReadAndLocate
+        ? finishReadAndLocateGame(descriptionGame)
+        : finishListenAndFindGame(descriptionGame)
     : saveGameResult({
         gameModeId,
         ...result,
@@ -597,6 +696,7 @@ function Game() {
       });
       return;
     }
+    sentenceRound.reset();
     clearMap();
     dispatch({ type: 'nextQuestion' });
   };
@@ -852,7 +952,13 @@ function Game() {
               maxPointsPerQuestion={isCountryGuess ? pointsPerCountryHit : maxPointsPerQuestion}
               questionResults={game.questionResults}
               onReplay={newGame}
-              content={isCountryGuess ? COUNTRY_GUESS_SUMMARY_CONTENT : RESULT_SUMMARY_CONTENT}
+              content={
+                isCountryGuess
+                  ? COUNTRY_GUESS_SUMMARY_CONTENT
+                  : isBuildSentence
+                    ? BUILD_SENTENCE_SUMMARY_CONTENT
+                    : RESULT_SUMMARY_CONTENT
+              }
               stat={
                 isCountryGuess
                   ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
@@ -1064,7 +1170,37 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && !isListenAndFind && !isReadAndLocate && (
+          {isGameRunning && sentenceQuestion && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={sentenceStyles.panel}>
+              <QuestionPanel
+                question={{
+                  prompt: gameText.buildSentence.prompt,
+                  hint: (
+                    <SentencePrompt
+                      key={sentenceQuestion.id}
+                      words={sentenceQuestion.words}
+                      round={sentenceRound}
+                      isChecking={isCheckingAnswer}
+                    />
+                  ),
+                }}
+                selectedAnswer={
+                  !isCheckingAnswer && sentenceRound.order.length === sentenceQuestion.words.length
+                    ? sentenceRound.order.join(',')
+                    : undefined
+                }
+                onSubmit={() => void submitSentence()}
+                submitLabel={
+                  isCheckingAnswer ? gameText.buildSentence.checkingLabel : gameText.buildSentence.submitLabel
+                }
+                feedback={feedback}
+                onNext={nextQuestion}
+                nextLabel={gameText.buildSentence.nextLabel}
+                questionLabel={gameText.buildSentence.label(game.questionIndex + 1, game.questions.length)}
+              />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && !isListenAndFind && !isReadAndLocate && !isBuildSentence && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
                 question={currentQuestion}

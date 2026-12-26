@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
 import type { ReactNode } from "react";
-import { QuestionType, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question, type ReadAndLocateQuestion } from "@/api/types";
+import { QuestionType, type BuildSentenceQuestion, type CountryGuessQuestion, type ListenAndFindQuestion, type LngLat, type Question, type ReadAndLocateQuestion } from "@/api/types";
 import type { EuropeMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 import type { ModeIconName } from "./ModeIcon";
@@ -78,13 +78,21 @@ export const GAME_MODES = [
     icon: "book",
     display: { country: true },
   },
+  {
+    // Premešane besede, preverjanje in rezultat vodi strežnik
+    id: 10,
+    kind: "buildSentence",
+    ...gameText.modes.buildSentence,
+    icon: "sentence",
+    display: {},
+  },
 ] satisfies ({
   id: number;
   name: string;
   description: string;
   icon: ModeIconName;
   display: EuropeMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" } | { kind: "readAndLocate" }))[];
+} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" } | { kind: "listenAndFind" } | { kind: "readAndLocate" } | { kind: "buildSentence" }))[];
 
 export type GameMode = (typeof GAME_MODES)[number];
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
@@ -102,7 +110,7 @@ export type QuestionResult = {
 export type GameData = {
   phase: GamePhase;
   activeMode: GameMode | null;
-  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion)[];
+  questions: (Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion)[];
   points: number;
   correctAnswers: number;
   questionResults: QuestionResult[];
@@ -114,7 +122,7 @@ export type GameData = {
   error: string | null;
   elapsedMs: number;
   countryGuessGameId: string | null;
-  // Igra z angleškimi opisi, ki jo vodi in ob koncu shrani strežnik
+  // Igra z angleškimi opisi ali povedmi, ki jo vodi in ob koncu shrani strežnik
   descriptionGameId: string | null;
 };
 

@@ -43,6 +43,10 @@ export const gameText = {
       name: 'Preberi in poišči',
       description: 'Preberi angleški opis kraja in ga poišči na zemljevidu.',
     },
+    buildSentence: {
+      name: 'Sestavi poved',
+      description: 'Iz premešanih angleških besed sestavi pravilno poved o Evropi.',
+    },
     startAction: 'Začni kviz',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
@@ -156,6 +160,47 @@ export const gameText = {
       `${label} · ${distance} · ${points} točk`,
     errors: {
       questionExpired: 'Vprašanje je poteklo ali je bilo že preverjeno. Končaj igro in začni novo.',
+    },
+  },
+  // Besedila načina Sestavi poved
+  buildSentence: {
+    label: (sentenceNumber: number, totalSentences: number) => `Poved ${sentenceNumber} od ${totalSentences}`,
+    prompt: 'Sestavi poved iz premešanih besed.',
+    answerLabel: 'Tvoja poved',
+    wordsLabel: 'Premešane besede',
+    emptyAnswer: 'Izberi besede v pravilnem vrstnem redu.',
+    addWord: (word: string) => `Dodaj besedo ${word}`,
+    removeWord: (word: string) => `Odstrani besedo ${word}`,
+    clearLabel: 'Pobriši',
+    submitLabel: 'Preveri',
+    checkingLabel: 'Preverjanje…',
+    nextLabel: 'Naprej',
+    scoringRule: 'Točke prinese samo prvi poskus.',
+    correct: (points: number) => `Pravilno · ${points} točk`,
+    incorrect: (points: number) => `Napačno · ${points} točk`,
+    submittedLabel: 'Tvoj odgovor:',
+    retryLabel: 'Poskusi znova',
+    revealLabel: 'Pokaži rešitev',
+    retryNote: 'Ponovni poskusi so namenjeni vaji in ne prinesejo dodatnih točk.',
+    retryWrong: 'Še ni pravilno. Popravi poved ali pokaži rešitev.',
+    retryCorrect: 'Pravilno v ponovnem poskusu · brez dodatnih točk',
+    solutionLabel: 'Pravilna poved:',
+    alternativesLabel: 'Pravilni so tudi vrstni redi:',
+    results: {
+      heading: 'Konec igre Sestavi poved',
+      questionLabel: (sentenceNumber: number) => `Poved ${sentenceNumber}`,
+      firstAttemptCorrect: 'Pravilno v prvem poskusu.',
+      firstAttemptIncorrect: 'Napačno v prvem poskusu.',
+      correctAnswerLabel: (answer: string) => `Pravilna poved: ${answer}`,
+      resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
+        percentage === 100
+          ? 'Vse povedi so pravilne v prvem poskusu.'
+          : `Pravilne povedi v prvem poskusu: ${correctAnswers} od ${totalQuestions}.`,
+    },
+    errors: {
+      noSentences: 'Povedi za ta način igre še niso na voljo.',
+      questionExpired: 'Poved je potekla ali je bila že preverjena. Končaj igro in začni novo.',
+      otherPlayer: 'Igra pripada drugemu računu ali je prijava potekla. Končaj igro in začni novo.',
     },
   },
   // Besedila načina Časovni izziv

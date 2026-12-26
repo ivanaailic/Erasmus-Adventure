@@ -156,6 +156,64 @@ Accept: application/json
 #   ]
 # }
 
+### Start a build a sentence game (login optional)
+GET {{baseUrl}}/build-a-sentence?difficulty=medium
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+# Expected response (503 when there are fewer than 10 sentences in the database):
+# {
+#   "gameId": "4f1c2a8e-0b6d-4c1e-9a55-2f1f0c7b9d11",
+#   "difficulty": "medium",
+#   "sentences": [
+#     { "id": "9b2e7c41-3d5a-4f8e-b0a1-6c2d9e8f7a10", "words": ["capital", "the", "is", "Slovenia", "Ljubljana", "of"] }
+#   ]
+# }
+
+### Check one sentence; only the first check of each sentence is scored (a second one returns 409)
+@sentenceId = 9b2e7c41-3d5a-4f8e-b0a1-6c2d9e8f7a10
+POST {{baseUrl}}/build-a-sentence/check
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "sentenceId": "{{sentenceId}}",
+  "answer": [4, 2, 1, 0, 5, 3]
+}
+
+# Expected response:
+# {
+#   "isCorrect": true,
+#   "points": 1000,
+#   "submittedWords": ["Ljubljana", "is", "the", "capital", "of", "Slovenia"],
+#   "correctSentence": "Ljubljana is the capital of Slovenia.",
+#   "acceptedSentences": ["Ljubljana is the capital of Slovenia.", "The capital of Slovenia is Ljubljana."]
+# }
+
+### Finish the build a sentence game (requires login)
+@sentenceGameId = 4f1c2a8e-0b6d-4c1e-9a55-2f1f0c7b9d11
+POST {{baseUrl}}/build-a-sentence/finish
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "gameId": "{{sentenceGameId}}",
+  "durationMs": 95300
+}
+
+# Expected response:
+# {
+#   "id": "c0a8b0e2-6f3b-4c55-9d7e-1a2b3c4d5e6f",
+#   "gameModeId": 10,
+#   "difficulty": "medium",
+#   "score": 7000,
+#   "correctAnswers": 7,
+#   "durationMs": 95300,
+#   "createdAt": "2026-12-26T10:00:00.000Z"
+# }
+
 ### Get map GeoJSON
 GET {{baseUrl}}/geojson
 Accept: application/json
