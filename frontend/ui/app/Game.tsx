@@ -111,6 +111,8 @@ const BUILD_SENTENCE_SUMMARY_CONTENT: ResultSummaryContent = {
 const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.timedChallenge.results,
+  correctAnswerLabel: (answer) =>
+    gameText.timedChallenge.results.correctAnswerLabel(String(answer)),
 };
 const TIMED_CHALLENGE_LEADERBOARD_CONTENT: LeaderboardContent = {
   ...LEADERBOARD_CONTENT,
@@ -1041,7 +1043,7 @@ function Game() {
           {!isTimedChallenge && (
             <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
           )}
-          <GameButton type="stop" label={gameText.controls.stop} hover onClick={stop} />
+          <GameButton type="stop" label={isTimedChallenge? gameText.timedChallenge.stopLabel: gameText.controls.stop} hover onClick={stop}/>
         </FloatingPanel>
       )}
       {game.activeMode && (
@@ -1050,8 +1052,8 @@ function Game() {
             <PlayerScore
               name={currentPlayer}
               points={isTimedChallenge ? (timed.game?.score ?? 0) : game.points}
-              pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
-            />
+              pointsLabel={isTimedChallenge? 
+                gameText.timedChallenge.playerPointsLabel : isCountryGuess ? gameText.countryGuess.hitsLabel: gameText.playerPointsLabel} />
           )}
           {isTimedChallenge && isGameRunning && timed.lastFeedback && (
             <PointsAward key={timed.lastFeedback.key} points={timed.lastFeedback.points} />
@@ -1062,7 +1064,7 @@ function Game() {
                 question={timedQuestion}
                 selectedAnswer={timed.isSubmitting ? undefined : (game.selectedAnswer ?? undefined)}
                 onSubmit={() => void submitTimedAnswer()}
-                submitLabel={timed.isSubmitting ? gameText.timedChallenge.checkingLabel : undefined}
+                submitLabel={timed.isSubmitting? gameText.timedChallenge.checkingLabel: gameText.timedChallenge.submitLabel}
                 questionLabel={
                   timed.phase === 'playing' && timedQuestion
                     ? gameText.timedChallenge.questionLabel(

@@ -208,6 +208,7 @@ export const englishContentType = pgEnum("english_content_type", [
   "expression",
   "place_description",
   "sentence",
+  "timed_question",
 ]);
 
 // Angleške vsebine za nove načine igre

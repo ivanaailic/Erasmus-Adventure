@@ -31,9 +31,8 @@ export const gameText = {
       description: 'Poišči evropska jezera na zemljevidu.',
     },
     timedChallenge: {
-      name: 'Časovni izziv',
-      description:
-        'Imaš 60 sekund za čim več mešanih vprašanj iz vseh kategorij. Po oddanem odgovoru takoj sledi naslednje. Potrebna je prijava.',
+      name: 'Time challenge',
+      description: 'You have 60 seconds to answer as many questions as possible from all categories. The next question appears immediately after each answer. Login is required.',
     },
     listenAndFind: {
       name: 'Poslušaj in poišči',
@@ -204,45 +203,73 @@ export const gameText = {
     },
   },
   // Besedila načina Časovni izziv
-  timedChallenge: {
-    timerLabel: (seconds: number) => `Preostali čas: ${seconds} s`,
-    timerValue: (seconds: number) => `${seconds} s`,
-    questionLabel: (questionNumber: number, category: string) => `Vprašanje ${questionNumber} · ${category}`,
-    categories: {
-      cities: 'Glavna mesta',
-      countries: 'Države in regije',
-      towns: 'Mesta',
-      islands: 'Otoki',
-      lakes: 'Jezera',
-    },
-    checkingLabel: 'Preverjanje…',
-    feedback: {
-      yes: 'Pravilno',
-      partially: 'Delno pravilno',
-      no: 'Napačno',
-    },
-    feedbackDistance: (label: string, distance: string) => `${label} · ${distance}`,
-    finishingLabel: 'Izziv je končan. Shranjevanje rezultata…',
-    loginRequired: 'Za časovni izziv se prijavi, da se rezultat shrani na lestvico.',
-    homeLabel: 'Domov',
-    answeredLabel: 'Odgovorjena vprašanja',
-    results: {
-      heading: 'Konec časovnega izziva',
-      pointsLabel: () => 'točk v 60 sekundah',
-      resultMessage: (correctAnswers: number, totalQuestions: number) =>
-        totalQuestions === 0
-          ? 'Na nobeno vprašanje nisi odgovoril.'
-          : `Pravilni odgovori: ${correctAnswers} od ${totalQuestions} odgovorjenih.`,
-    },
-    leaderboard: {
-      scoreNote: 'Uvrstitev določajo točke, zbrane v 60 sekundah.',
-    },
-    errors: {
-      start: (error: string) => `Časovnega izziva ni bilo mogoče začeti. ${error}`,
-      finish: (error: string) => `Rezultata ni bilo mogoče pridobiti. Poskusi znova s Končaj igro. ${error}`,
-      sessionExpired: 'Prijava je potekla. Prijavi se znova in začni nov izziv.',
-    },
+timedChallenge: {
+  timerLabel: (seconds: number) => `Time remaining: ${seconds} s`,
+  timerValue: (seconds: number) => `${seconds} s`,
+  questionLabel: (questionNumber: number, category: string) =>
+    `Question ${questionNumber} · ${category}`,
+
+  categories: {
+    cities: 'Capital cities',
+    countries: 'Countries and regions',
+    towns: 'Cities',
+    islands: 'Islands',
+    lakes: 'Lakes',
   },
+
+  checkingLabel: 'Checking…',
+
+  feedback: {
+    yes: 'Correct',
+    partially: 'Partially correct',
+    no: 'Incorrect',
+  },
+
+  feedbackDistance: (label: string, distance: string) =>
+    `${label} · ${distance}`,
+
+  finishingLabel: 'Challenge completed. Saving your result…',
+  loginRequired: 'Log in to save your result on the leaderboard.',
+  homeLabel: 'Home',
+  answeredLabel: 'Answered questions',
+  stopLabel: 'Finish game',
+  submitLabel: 'Submit answer',
+  playerPointsLabel: 'Points',
+
+  results: {
+  language: 'en',
+  heading: 'Time challenge completed',
+  pointsLabel: () => 'points in 60 seconds',
+  resultMessage: (correctAnswers: number, totalQuestions: number) =>
+    totalQuestions === 0
+      ? 'You did not answer any questions.'
+      : `Correct answers: ${correctAnswers} out of ${totalQuestions}.`,
+  correctLabel: 'Correct',
+  partiallyCorrectLabel: 'Partially correct',
+  incorrectLabel: 'Incorrect',
+  reviewLabel: 'Review answers',
+  answersHeading: 'Answer review',
+  questionLabel: (questionNumber: number) =>
+    `Question ${questionNumber}`,
+  correctAnswerLabel: (answer: string) =>
+    `Correct answer: ${answer}`,
+  pointsUnit: 'points',
+  replayLabel: 'Play again',
+},
+
+  leaderboard: {
+    scoreNote: 'Ranking is based on points earned in 60 seconds.',
+  },
+
+  errors: {
+    start: (error: string) =>
+      `Could not start the time challenge. ${error}`,
+    finish: (error: string) =>
+      `Could not retrieve the result. Try selecting Finish game again. ${error}`,
+    sessionExpired:
+      'Your session has expired. Log in again and start a new challenge.',
+  },
+},
   errors: {
     unknown: 'Prišlo je do napake. Poskusi znova.',
     mapApiFallback: (error: string) =>

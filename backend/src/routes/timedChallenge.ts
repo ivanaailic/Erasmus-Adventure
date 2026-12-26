@@ -3,7 +3,7 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { Router } from "express";
 import { requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
-import { gameResults, questions, timedChallengeGames, timedChallengeRounds } from "../db/schema.js";
+import { englishContents, gameResults, questions, timedChallengeGames, timedChallengeRounds } from "../db/schema.js";
 import { gameModeCategories, TIMED_CHALLENGE, TIMED_CHALLENGE_GAME_MODE_ID } from "../gameModes.js";
 import { isLngLat, scoreQuestion } from "../scoring.js";
 
@@ -51,26 +51,47 @@ const lockGame = async (tx: Transaction, gameId: string, userId: string) => {
 };
 
 const currentQuestion = async (tx: Transaction, gameId: string) => {
-  // Brez lng, lat in country, da pravilni odgovor ni viden pred oddajo
+  // Pridobivanje angleškega vprašanja brez razkritja pravilnega odgovora
   const [round] = await tx
     .select({
       id: questions.id,
       position: timedChallengeRounds.position,
       category: questions.category,
-      prompt: questions.prompt,
-      hint: questions.hint,
-      fact: questions.fact,
+      prompt: englishContents.english,
+      hint: sql<string>`''`,
+      fact: sql<string>`''`,
     })
     .from(timedChallengeRounds)
-    .innerJoin(questions, eq(timedChallengeRounds.questionId, questions.id))
-    .where(and(eq(timedChallengeRounds.gameId, gameId), isNull(timedChallengeRounds.answeredAt)))
+    .innerJoin(
+      questions,
+      eq(timedChallengeRounds.questionId, questions.id)
+    )
+    .innerJoin(
+      englishContents,
+      and(
+        eq(englishContents.questionId, questions.id),
+        eq(englishContents.type, "timed_question")
+      )
+    )
+    .where(
+      and(
+        eq(timedChallengeRounds.gameId, gameId),
+        isNull(timedChallengeRounds.answeredAt)
+      )
+    )
     .orderBy(asc(timedChallengeRounds.position))
     .limit(1);
+
   if (!round) {
     return null;
   }
+
   const { category, ...question } = round;
-  return { ...question, type: questionTypes[category as keyof typeof questionTypes] };
+
+  return {
+    ...question,
+    type: questionTypes[category as keyof typeof questionTypes]
+  };
 };
 
 // Točke in pravilne odgovore vedno izračuna baza iz shranjenih odgovorov
@@ -149,17 +170,28 @@ const gameState = async (tx: Transaction, game: Game, now: Date) => ({
   result: await savedResult(tx, game.resultId),
 });
 
+// Naključni izbor vprašanj z angleško vsebino
 const pickQuestionIds = async (tx: Transaction) => {
   const picked: number[] = [];
+
   for (const category of Object.values(gameModeCategories)) {
     const rows = await tx
       .select({ id: questions.id })
       .from(questions)
+      .innerJoin(
+        englishContents,
+        and(
+          eq(englishContents.questionId, questions.id),
+          eq(englishContents.type, "timed_question")
+        )
+      )
       .where(eq(questions.category, category))
       .orderBy(sql`random()`)
       .limit(TIMED_CHALLENGE.questionsPerCategory);
+
     picked.push(...rows.map(({ id }) => id));
   }
+
   return shuffle(picked);
 };
 

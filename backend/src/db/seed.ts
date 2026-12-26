@@ -4,6 +4,7 @@ import { guessCountries, questions, englishContents } from "./schema.js";
 import { seedGuessCountries } from "./seedGuessCountries.js";
 import { seedQuestions } from "./seedQuestions.js";
 import { seedEnglishContents } from "./seedEnglishContents.js";
+import { seedTimedQuestions } from "./seedTimedQuestions.js";
 
 // Ob ponovnem zagonu posodobi obstoječe podatke
 try {
@@ -57,7 +58,7 @@ try {
     // Angleške učne vsebine
     await tx
       .insert(englishContents)
-      .values(seedEnglishContents)
+      .values([...seedEnglishContents, ...seedTimedQuestions])
       .onConflictDoUpdate({
         target: englishContents.id,
         set: {
