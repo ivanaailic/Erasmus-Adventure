@@ -61,6 +61,9 @@ API je na voljo na `http://localhost:8080/api`.
 | `GET /api/timed-challenge/games/:id` | Vrne stanje izziva in preostali čas, potreben je žeton |
 | `POST /api/timed-challenge/games/:id/answer` | Preveri odgovor na trenutno vprašanje in vrne naslednje, potreben je žeton |
 | `POST /api/timed-challenge/games/:id/finish` | Konča izziv in vrne shranjen rezultat, potreben je žeton |
+| `GET /api/build-a-sentence?difficulty=medium` | Začne igro Build a sentence z 10 povedmi s premešanimi besedami |
+| `POST /api/build-a-sentence/check` | Preveri vrstni red besed ene povedi ter vrne točke in pravilne povedi |
+| `POST /api/build-a-sentence/finish` | Konča igro Build a sentence in vrne shranjen rezultat, potreben je žeton |
 | `GET /api/profile` | Vrne podatke prijavljenega uporabnika, potreben je žeton |
 | `GET /api/profile/stats` | Vrne splošno statistiko iger prijavljenega uporabnika, potreben je žeton |
 | `GET /api/profile/game-modes` | Vrne statistiko po načinih igre, potreben je žeton |
@@ -129,6 +132,7 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `npm run check:timed-challenge` | Preizkusi časovni izziv od začetka do konca prek zagnanega API-ja (glej spodaj) |
 | `npm run check:profile` | Preizkusi API uporabniškega profila prek zagnanega API-ja (glej spodaj) |
 | `npm run check:location-game` | Preizkusi igri Listen and find in Read and locate z rezultati, lestvico in profilom (glej spodaj) |
+| `npm run check:build-sentence` | Preizkusi igro Build a sentence z rezultati, lestvico in profilom (glej spodaj) |
 | `npm run typecheck` | Preveri tipe v TypeScriptu |
 
 ## Sprememba sheme
@@ -181,6 +185,8 @@ Opisi za igri Listen and find in Read and locate so v tabeli `english_contents` 
 | `geography` | Listen and find | 40 kratkih opisov prestolnic in mest |
 | `read_and_locate` | Read and locate | 33 daljših opisov mest in regij na ravni B2 |
 
+Povedi za igro Build a sentence so v isti tabeli s `type` `sentence`, opisane so v razdelku [Igra Build a sentence](#igra-build-a-sentence).
+
 ## Tabela `game_results`
 
 Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
@@ -189,7 +195,7 @@ Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
 | --- | --- | --- |
 | `id` | uuid | Ustvari ga baza |
 | `user_id` | uuid | Uporabnik iz `users`, ob izbrisu uporabnika se izbrišejo tudi njegovi rezultati |
-| `game_mode` | enum | `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes`, `timed_challenge`, `listen_and_find` ali `read_and_locate` |
+| `game_mode` | enum | `cities`, `countries`, `guess_country`, `towns`, `islands`, `lakes`, `timed_challenge`, `listen_and_find`, `read_and_locate` ali `build_a_sentence` |
 | `score` | integer | Točke, najmanj 0 |
 | `correct_answers` | integer | Število pravilnih odgovorov, najmanj 0 |
 | `duration_ms` | integer | Čas igranja brez pavz v milisekundah, najmanj 0 |
@@ -214,10 +220,11 @@ Rezultat shrani `POST /api/results`. Uporabnik je vedno tisti iz žetona, telo z
 | 7 | `timed_challenge` | 40000 | 40 |
 | 8 | `listen_and_find` | 10000 | 10 |
 | 9 | `read_and_locate` | 10000 | 10 |
+| 10 | `build_a_sentence` | 10000 | 10 |
 
 Vse vrednosti morajo biti nenegativna cela števila. Odgovori: `201` s shranjenim rezultatom, `400` pri neveljavnem vnosu, `401` brez veljavnega žetona.
 
-Načine 7 (časovni izziv), 8 (Listen and find) in 9 (Read and locate) `POST /api/results` zavrne s `400`, ker rezultat izračuna in shrani strežnik ob koncu igre.
+Načine 7 (časovni izziv), 8 (Listen and find), 9 (Read and locate) in 10 (Build a sentence) `POST /api/results` zavrne s `400`, ker rezultat izračuna in shrani strežnik ob koncu igre.
 
 ## Lestvica
 
@@ -435,6 +442,102 @@ npm run check:location-game
 ```
 
 Preizkus sam zažene API na naključnih vratih in za obe igri preveri težavnost ob začetku in pri odgovorih, točke, ki jih izračuna strežnik, nedokončane in dokončane igre, ponovljene in sočasne zaključke, prijavo in lastništvo, gostove igre, potekle igre (premakne uro igre), napake pri pisanju v bazo (simulira jih) ter rezultate na lestvici in v profilu. Na koncu testne uporabnike izbriše skupaj z njihovimi rezultati.
+
+## Igra Build a sentence
+
+Igralec iz premešanih angleških besed sestavi poved o Evropi. Poti so pod `/api/build-a-sentence`, zaledje je v `src/routes/buildSentence.ts`, obdelava besed v `src/sentences.ts`. Igra deluje enako kot Listen and find in Read and locate: vodi jo strežnik v pomnilniku, izračuna točke in ob koncu sam shrani rezultat v `game_results` (`gameModeId` 10, `build_a_sentence`, v profilu „Sestavi poved“).
+
+### Vsebina povedi
+
+Povedi so v tabeli `english_contents`:
+
+| Stolpec | Vrednost |
+| --- | --- |
+| `id` | Stalen identifikator, npr. `sentence-01`; API ga igralcu ne pošlje |
+| `type` | `sentence` |
+| `topic` | `build_a_sentence` (konstanta `BUILD_A_SENTENCE_TOPIC` v `src/db/seedEnglishContents.ts`) |
+| `english` | Osnovna poved z ločili in velikimi začetnicami, npr. `Ljubljana is the capital of Slovenia.` |
+| `accepted_orders` | Drugi pravilni vrstni redi istih besed kot celotne povedi, npr. `{"The capital of Slovenia is Ljubljana."}`; privzeto prazen seznam |
+| `slovenian` | Prevod, ni obvezen; API ga zdaj ne uporablja |
+| `question_id` | Ni potreben, ostane prazen |
+
+Pravila za vsebino:
+
+- Vsak vrstni red v `accepted_orders` mora vsebovati **natanko iste besede** kot `english`, z enakim številom ponovitev. Ločila ter velike in male črke se pri primerjavi ne upoštevajo, zato sta lahko zapisa različna (`Every summer, thousands …` in `Thousands … every summer.`).
+- Vrstni redi se ne smejo ponavljati in se ne smejo razlikovati samo po ločilih.
+- Poved mora imeti vsaj dve različni besedi.
+- Besede so ločene s presledki. Ločila na začetku in koncu besede se odstranijo, ločila znotraj besede ostanejo (`country's`, `twenty-seven`, `1,000`). Samostojna ločila, npr. `–`, niso besede.
+- Prva beseda se igralcu pokaže z malo začetnico, da ne izda začetka povedi. Veliko začetnico obdrži `I` (tudi `I'd`), kratica (`EU`) in beseda, ki je z veliko začetnico zapisana tudi drugje v kateri od pravilnih povedi. Ime, ki je samo na začetku povedi, se zato pokaže z malo začetnico (`erasmus`); če je mogoče, dodaj vrstni red, v katerem ime ni na začetku.
+
+Za seed dodaj povedi v `seedEnglishContents` s pomožno funkcijo po vzoru obstoječih, `seed.ts` že posodablja tudi `accepted_orders`. Neveljavne povedi API izpusti, `npm run check:build-sentence` pa jih izpiše.
+
+### Začetek
+
+`GET /api/build-a-sentence?difficulty=medium` začne igro z 10 naključnimi povedmi. Prijava ni obvezna, tako kot pri Listen and find. Če v bazi ni vsaj 10 veljavnih povedi, vrne `503`.
+
+```json
+{
+  "gameId": "4f1c…",
+  "difficulty": "medium",
+  "sentences": [{ "id": "9b2e…", "words": ["capital", "the", "is", "Slovenia", "Ljubljana", "of"] }]
+}
+```
+
+Besede so premešane tako, da se ne ujemajo z nobenim pravilnim vrstnim redom. Strežnik poskusi največ 20 mešanj; poved, pri kateri to ne uspe (npr. ker je pravilen vsak vrstni red), izpusti. `id` je začasen identifikator, pravilnih povedi odgovor ne vsebuje. `GET /api/english-contents` povedi ne vrača.
+
+`difficulty` se shrani z rezultatom samo za ločene lestvice. **Težavnost zdaj ne spremeni same igre**: povedi, število besed in točkovanje so pri vseh težavnostih enaki.
+
+### Odgovor
+
+`POST /api/build-a-sentence/check`:
+
+```json
+{ "sentenceId": "9b2e…", "answer": [4, 2, 1, 0, 5, 3] }
+```
+
+`answer` so indeksi besed iz `words` v vrstnem redu, ki ga je sestavil igralec. Vsak indeks mora biti natanko enkrat, zato sta ponovljeni besedi (npr. dvakrat `the`) različna indeksa, med seboj pa enakovredni. Odgovor je pravilen, če se besede, brez upoštevanja velikih in malih črk, ujemajo z `english` ali s katerim od `accepted_orders`. Pravilna poved da 1000 točk, napačna 0.
+
+```json
+{
+  "isCorrect": true,
+  "points": 1000,
+  "submittedWords": ["Ljubljana", "is", "the", "capital", "of", "Slovenia"],
+  "correctSentence": "Ljubljana is the capital of Slovenia.",
+  "acceptedSentences": ["Ljubljana is the capital of Slovenia.", "The capital of Slovenia is Ljubljana."]
+}
+```
+
+`correctSentence` je vrstni red, s katerim se odgovor ujema, pri napačnem odgovoru pa osnovna poved.
+
+| Status | Pomen |
+| --- | --- |
+| `200` | Odgovor je preverjen |
+| `400` | Neveljavno telo, neveljavni indeksi ali težavnost, ki se ne ujema z igro |
+| `403` | Igra pripada prijavljenemu igralcu, zahteva pa je brez njegovega žetona ali z žetonom drugega igralca |
+| `404` | Poved ne obstaja ali je potekla |
+| `409` | Na poved je bilo že odgovorjeno ali je igra že zaključena |
+
+Pri igri prijavljenega igralca mora odjemalec žeton poslati tudi pri `check`. Gostova igra žetona ne potrebuje.
+
+### Zaključek
+
+`POST /api/build-a-sentence/finish` s telesom `{ "gameId": "4f1c…", "durationMs": 95300 }` zahteva prijavo in vrne:
+
+```json
+{ "id": "…", "gameModeId": 10, "difficulty": "medium", "score": 7000, "correctAnswers": 7, "durationMs": 95300, "createdAt": "…" }
+```
+
+Statusi, lastništvo, gostove igre, ponovljeni in sočasni zaključki, napake baze, čas in potek delujejo enako kot pri [Listen and find in Read and locate](#zaključek), prav tako veljajo iste [omejitve](#omejitve). Rezultat se pokaže na lestvici (`gameModeId=10`) in v profilu.
+
+### Preizkus
+
+Ko so migracije izvedene, zaženi:
+
+```bash
+npm run check:build-sentence
+```
+
+Preizkus ni odvisen od vsebine v seedu: pod svojo temo vnese 12 testnih povedi in jih na koncu izbriše. Preveri obdelavo besed, ločil in velikih črk, pravila za vsebino in povedi v seedu, mešanje brez razkritja odgovora, več pravilnih vrstnih redov, ponovljene besede, neveljavne indekse, lastništvo pri odgovoru in zaključku, nedokončane, ponovljene, sočasne in potekle igre, gostove igre, napake pri pisanju v bazo ter rezultate na lestvici in v profilu. Testne uporabnike izbriše skupaj z njihovimi rezultati.
 
 ## Uporabniški profil
 

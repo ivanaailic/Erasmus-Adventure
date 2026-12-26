@@ -11,6 +11,7 @@ import { timedChallengeRouter } from "./routes/timedChallenge.js";
 import { englishContentsRouter } from "./routes/englishContents.js";
 import { listenAndFindRouter } from "./routes/listenAndFind.js";
 import { readAndLocateRouter } from "./routes/readAndLocate.js";
+import { buildSentenceRouter } from "./routes/buildSentence.js";
 
 const port = Number(process.env.PORT ?? 8080);
 
@@ -29,6 +30,7 @@ app.use("/api/profile", profileRouter);
 app.use("/api/english-contents", englishContentsRouter);
 app.use("/api/listen-and-find", listenAndFindRouter);
 app.use("/api/read-and-locate", readAndLocateRouter);
+app.use("/api/build-a-sentence", buildSentenceRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   // Napake odjemalca, npr. neveljaven JSON, imajo status že nastavljen

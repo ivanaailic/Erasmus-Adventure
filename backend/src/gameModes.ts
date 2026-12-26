@@ -75,8 +75,15 @@ export const gameModes: Record<
     maxCorrectAnswers: QUESTIONS_PER_GAME,
     serverOnly: true,
   },
+  10: {
+    mode: "build_a_sentence",
+    maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+    maxCorrectAnswers: QUESTIONS_PER_GAME,
+    serverOnly: true,
+  },
 };
 
 export const TIMED_CHALLENGE_GAME_MODE_ID = 7;
 export const LISTEN_AND_FIND_GAME_MODE_ID = 8;
 export const READ_AND_LOCATE_GAME_MODE_ID = 9;
+export const BUILD_A_SENTENCE_GAME_MODE_ID = 10;

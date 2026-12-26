@@ -89,15 +89,15 @@ try {
   const emptyModes = await request("GET", "/profile/game-modes", first.token);
   check(
     emptyModes.status === 200 &&
-      emptyModes.body.gameModes.length === 9 &&
+      emptyModes.body.gameModes.length === 10 &&
       emptyModes.body.gameModes.every(
         (mode: { gamesPlayed: number; averageScore: unknown; bestScore: unknown }) =>
           mode.gamesPlayed === 0 && mode.averageScore === null && mode.bestScore === null,
       ),
-    "načini brez iger: vseh 9 načinov z ničlami in null",
+    "načini brez iger: vseh 10 načinov z ničlami in null",
   );
   check(
-    emptyModes.body.gameModes.map((mode: { gameModeId: number }) => mode.gameModeId).join(",") === "1,2,3,4,5,6,7,8,9",
+    emptyModes.body.gameModes.map((mode: { gameModeId: number }) => mode.gameModeId).join(",") === "1,2,3,4,5,6,7,8,9,10",
     "načini so razvrščeni po gameModeId",
   );
   const emptyGames = await request("GET", "/profile/games", first.token);
