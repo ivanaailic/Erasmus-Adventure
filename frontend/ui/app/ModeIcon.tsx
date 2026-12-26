@@ -56,6 +56,8 @@ const ICON_PATHS = {
       <path d="M12 6.5v13" />
     </>
   ),
+  // Vrstice besed za sestavljanje povedi
+  sentence: <path d="M4 7h6M13 7h7M4 12h9M16 12h4M4 17h4M11 17h6" />,
   // Kaplja vode
   lake: <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z" />,
 };

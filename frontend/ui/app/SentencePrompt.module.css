@@ -1,0 +1,196 @@
+.prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  text-align: left;
+}
+
+.answer,
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.answer {
+  min-height: 3.1rem;
+  align-items: center;
+  padding: 0.5rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 0.6rem;
+  background: var(--color-card);
+}
+
+.placeholder {
+  padding: 0 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.word {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.word:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.word:focus-visible,
+.action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.placedWord {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.usedWord {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-disabled);
+  cursor: default;
+}
+
+.word:disabled {
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.action {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
+}
+
+.primaryAction {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.primaryAction:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  color: var(--color-surface);
+}
+
+.action:disabled {
+  border-color: var(--color-border);
+  background: var(--color-card);
+  color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.note,
+.submitted {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.submitted span {
+  color: var(--color-text);
+}
+
+.result {
+  font-size: 0.95rem;
+}
+
+.resultCorrect {
+  color: var(--color-success);
+}
+
+.resultIncorrect {
+  color: var(--color-danger);
+}
+
+.retryWrong {
+  color: var(--color-warning);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.solution {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.solutionLabel {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.sentence,
+.alternative {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.sentence {
+  border: 1px solid var(--color-success);
+  font-weight: 600;
+}
+
+.alternative {
+  border: 1px solid var(--color-border);
+}
+
+/* Panel z daljšimi povedmi: na telefonu je gumb pod vsebino, da imajo besede celotno širino */
+.panel > section {
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .panel > section {
+    flex-direction: column;
+    align-items: stretch;
+    max-height: 62vh;
+  }
+
+  .word,
+  .action {
+    min-height: 2.75rem;
+  }
+
+  .word {
+    font-size: 0.9rem;
+  }
+}
