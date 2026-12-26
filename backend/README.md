@@ -187,6 +187,19 @@ Opisi za igri Listen and find in Read and locate so v tabeli `english_contents` 
 
 Povedi za igro Build a sentence so v isti tabeli s `type` `sentence`, opisane so v razdelku [Igra Build a sentence](#igra-build-a-sentence).
 
+## Vsebina za Say it: Europe
+
+Vsebina je v tabeli `english_contents` (`type` je `expression`), dostopna prek `GET /api/english-contents?topic=…`:
+
+| `topic` | Vsebina | Datoteka |
+| --- | --- | --- |
+| `say_it_cities` | 30 angleških imen mest | `src/db/seedSayItPlaces.ts` |
+| `say_it_countries` | 30 angleških imen držav | `src/db/seedSayItPlaces.ts` |
+| `travel`, `university`, `food`, `accommodation`, `everyday`, `culture` | 60 fraz, po 10 na temo | `src/db/seedEnglishContents.ts` |
+| `health`, `social`, `directions`, `shopping` | 30 fraz (10, 8, 6 in 6) | `src/db/seedEnglishContents.ts` |
+
+Seznam tem s frazami je v konstanti `SAY_IT_PHRASE_TOPICS`. Pri imenih krajev je v stolpcu `slovenian` slovensko ime, `question_id` pa kaže na vprašanje z lokacijo, če obstaja. Lokalno ime (npr. `München`) je samo v polju `localName` v `src/db/seedSayItPlaces.ts`; v bazi ga ni in ga API ne vrne.
+
 ## Tabela `game_results`
 
 Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.

@@ -22,6 +22,19 @@ export const LISTEN_AND_FIND_TOPIC = "geography";
 export const READ_AND_LOCATE_TOPIC = "read_and_locate";
 // Povedi za igro Build a sentence
 export const BUILD_A_SENTENCE_TOPIC = "build_a_sentence";
+// Teme vsakdanjih fraz za igro Say it: Europe; imena krajev so v seedSayItPlaces.ts
+export const SAY_IT_PHRASE_TOPICS = [
+  "travel",
+  "university",
+  "food",
+  "accommodation",
+  "everyday",
+  "culture",
+  "health",
+  "social",
+  "directions",
+  "shopping",
+];
 
 // Pomožna funkcija za ustvarjanje opisov krajev
 function place(
@@ -291,6 +304,134 @@ export const seedEnglishContents: NewEnglishContent[] = [
   expression("culture-10", "culture",
     "Could you recommend a cultural event worth attending?",
     "Ali lahko priporočite kulturni dogodek, ki ga je vredno obiskati?"),
+
+
+  // HEALTH – zdravje in nujni primeri
+  expression("health-01", "health",
+    "I'd like to make an appointment with a doctor.",
+    "Rad bi se naročil pri zdravniku."),
+
+  expression("health-02", "health",
+    "I've had a sore throat since yesterday.",
+    "Od včeraj me boli grlo."),
+
+  expression("health-03", "health",
+    "I'm allergic to penicillin.",
+    "Alergičen sem na penicilin."),
+
+  expression("health-04", "health",
+    "Do I need a prescription for this medicine?",
+    "Ali za to zdravilo potrebujem recept?"),
+
+  expression("health-05", "health",
+    "How often should I take these tablets?",
+    "Kako pogosto naj jemljem te tablete?"),
+
+  expression("health-06", "health",
+    "Do you accept the European Health Insurance Card?",
+    "Ali sprejemate evropsko kartico zdravstvenega zavarovanja?"),
+
+  expression("health-07", "health",
+    "Could you call an ambulance, please?",
+    "Ali lahko pokličete rešilca, prosim?"),
+
+  expression("health-08", "health",
+    "There's been an accident, and someone is injured.",
+    "Zgodila se je nesreča in nekdo je poškodovan."),
+
+  expression("health-09", "health",
+    "Where is the nearest accident and emergency department?",
+    "Kje je najbližji urgentni oddelek?"),
+
+  expression("health-10", "health",
+    "My wallet has been stolen, and I need to report it to the police.",
+    "Ukradli so mi denarnico in to moram prijaviti policiji."),
+
+
+  // SOCIAL – spoznavanje novih ljudi
+  expression("social-01", "social",
+    "I don't think we've met before.",
+    "Mislim, da se še ne poznava."),
+
+  expression("social-02", "social",
+    "What are you studying here?",
+    "Kaj študiraš tukaj?"),
+
+  expression("social-03", "social",
+    "How long are you staying in the city?",
+    "Kako dolgo ostaneš v mestu?"),
+
+  expression("social-04", "social",
+    "I'm here on an Erasmus exchange for one semester.",
+    "Tukaj sem en semester na izmenjavi Erasmus."),
+
+  expression("social-05", "social",
+    "Do you fancy going out this evening?",
+    "Bi šel nocoj ven?"),
+
+  expression("social-06", "social",
+    "Shall we exchange phone numbers?",
+    "Si izmenjava telefonski številki?"),
+
+  expression("social-07", "social",
+    "What do you usually do in your free time?",
+    "Kaj običajno počneš v prostem času?"),
+
+  expression("social-08", "social",
+    "It was lovely to meet you, and I hope to see you again soon.",
+    "Lepo te je bilo spoznati in upam, da se kmalu spet vidiva."),
+
+
+  // DIRECTIONS – spraševanje za pot
+  expression("directions-01", "directions",
+    "Excuse me, I think I'm lost.",
+    "Oprostite, mislim, da sem se izgubil."),
+
+  expression("directions-02", "directions",
+    "Is it within walking distance?",
+    "Ali se da tja priti peš?"),
+
+  expression("directions-03", "directions",
+    "Should I turn left or right at the traffic lights?",
+    "Ali naj pri semaforju zavijem levo ali desno?"),
+
+  expression("directions-04", "directions",
+    "Could you show me where we are on the map?",
+    "Ali mi lahko na zemljevidu pokažete, kje smo?"),
+
+  expression("directions-05", "directions",
+    "Which bus stop is closest to the university library?",
+    "Katera avtobusna postaja je najbližja univerzitetni knjižnici?"),
+
+  expression("directions-06", "directions",
+    "Am I going the right way to the railway station?",
+    "Ali grem v pravo smer proti železniški postaji?"),
+
+
+  // SHOPPING – nakupovanje
+  expression("shopping-01", "shopping",
+    "Could I try this on in a larger size?",
+    "Ali lahko to pomerim v večji številki?"),
+
+  expression("shopping-02", "shopping",
+    "I'm just looking, thank you.",
+    "Samo gledam, hvala."),
+
+  expression("shopping-03", "shopping",
+    "I'd like to return this because it doesn't fit.",
+    "Rad bi to vrnil, ker mi ni prav."),
+
+  expression("shopping-04", "shopping",
+    "Could I have a receipt, please?",
+    "Ali lahko dobim račun, prosim?"),
+
+  expression("shopping-05", "shopping",
+    "Is this item still on sale?",
+    "Ali je ta izdelek še vedno znižan?"),
+
+  expression("shopping-06", "shopping",
+    "Do you have this in a different colour?",
+    "Ali imate to v drugi barvi?"),
 
 
   // GEOGRAPHY – opisi evropskih mest
