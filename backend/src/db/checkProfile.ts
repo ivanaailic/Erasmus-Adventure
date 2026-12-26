@@ -89,15 +89,15 @@ try {
   const emptyModes = await request("GET", "/profile/game-modes", first.token);
   check(
     emptyModes.status === 200 &&
-      emptyModes.body.gameModes.length === 10 &&
+      emptyModes.body.gameModes.length === 11 &&
       emptyModes.body.gameModes.every(
         (mode: { gamesPlayed: number; averageScore: unknown; bestScore: unknown }) =>
           mode.gamesPlayed === 0 && mode.averageScore === null && mode.bestScore === null,
       ),
-    "načini brez iger: vseh 10 načinov z ničlami in null",
+    "načini brez iger: vseh 11 načinov z ničlami in null",
   );
   check(
-    emptyModes.body.gameModes.map((mode: { gameModeId: number }) => mode.gameModeId).join(",") === "1,2,3,4,5,6,7,8,9,10",
+    emptyModes.body.gameModes.map((mode: { gameModeId: number }) => mode.gameModeId).join(",") === "1,2,3,4,5,6,7,8,9,10,11",
     "načini so razvrščeni po gameModeId",
   );
   const emptyGames = await request("GET", "/profile/games", first.token);
@@ -245,6 +245,103 @@ try {
     leaderboard.status === 200 &&
       leaderboard.body.some((entry: { name: string; score: number }) => entry.name === first.username && entry.score === 8000),
     "lestvica še vedno vrne rezultate",
+  );
+    // Preizkus shranjevanja rezultatov igre Say it: Europe
+  const sayItResult = {
+    gameModeId: 11,
+    score: 8000,
+    correctAnswers: 8,
+    durationMs: 65000,
+    difficulty: "medium",
+  };
+
+  // Shranjevanje rezultata
+  const sayItSaved = await request(
+    "POST", "/results", first.token, sayItResult
+  );
+
+  check(
+    sayItSaved.status === 201 &&
+      sayItSaved.body.gameModeId === 11 &&
+      sayItSaved.body.score === 8000,
+    "Say it: rezultat je uspešno shranjen",
+  );
+
+  // Preverjanje lestvice
+  const sayItLeaderboard = await request(
+    "GET", "/leaderboard?gameModeId=11&period=all-time&difficulty=medium"
+  );
+
+  check(
+    sayItLeaderboard.status === 200 &&
+      sayItLeaderboard.body.some(
+        (entry: { name: string; score: number }) =>
+          entry.name === first.username && entry.score === 8000
+      ),
+    "Say it: rezultat je prikazan na lestvici",
+  );
+
+  // Preverjanje statistike v profilu
+  const sayItProfile = await request(
+    "GET", "/profile/game-modes", first.token
+  );
+
+  const sayItMode = sayItProfile.body.gameModes.find(
+    (entry: { gameModeId: number }) => entry.gameModeId === 11
+  );
+
+  check(
+    sayItProfile.status === 200 &&
+      sayItMode?.gameMode === "say_it" &&
+      sayItMode?.name === "Say it: Europe" &&
+      sayItMode?.gamesPlayed === 1 &&
+      sayItMode?.totalScore === 8000,
+    "Say it: statistika je prikazana v profilu",
+  );
+
+  // Preverjanje zgodovine iger
+  const sayItHistory = await request(
+    "GET", "/profile/games", first.token
+  );
+
+  check(
+    sayItHistory.status === 200 &&
+      sayItHistory.body.games.some(
+        (game: { gameModeId: number; score: number }) =>
+          game.gameModeId === 11 && game.score === 8000
+      ),
+    "Say it: rezultat je prikazan v zgodovini iger",
+  );
+
+  // Preverjanje neveljavnih rezultatov
+  for (const invalid of [
+    { score: -1 },
+    { score: 10001 },
+    { score: 1.5 },
+    { correctAnswers: 11 },
+    { correctAnswers: -1 },
+    { durationMs: -1 },
+    { difficulty: "expert" },
+  ]) {
+    const response = await request(
+      "POST", "/results", first.token,
+      { ...sayItResult, ...invalid }
+    );
+
+    check(
+      response.status === 400,
+      `Say it: neveljaven rezultat ${JSON.stringify(invalid)} vrne 400`,
+    );
+  }
+
+  // Shranjevanje brez prijave
+  const sayItUnauthorized = await request(
+    "POST", "/results", undefined, sayItResult
+  );
+
+  check(
+    sayItUnauthorized.status === 401,
+    "Say it: shranjevanje brez prijave vrne 401",
   );
 } catch (error) {
   failures++;

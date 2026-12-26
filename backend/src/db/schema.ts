@@ -124,6 +124,7 @@ export const gameMode = pgEnum("game_mode", [
   "listen_and_find",
   "read_and_locate",
   "build_a_sentence",
+  "say_it",
 ]);
 
 export const gameResults = pgTable(
