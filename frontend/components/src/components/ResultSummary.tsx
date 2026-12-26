@@ -26,6 +26,7 @@ export type ResultSummaryContent = {
   correctAnswerLabel: (answer: ReactNode) => ReactNode;
   pointsUnit: ReactNode;
   replayLabel: ReactNode;
+  language?: 'sl' | 'en';
 };
 
 export type ResultSummaryProps = {
@@ -56,24 +57,32 @@ const ResultSummary = ({
 
   const maximumPoints = totalQuestions * maxPointsPerQuestion;
 
-  const motivationMessage =
-    percentage === 100
-      ? 'Popoln rezultat!'
-      : percentage >= 80
-        ? 'Odlično opravljeno!'
-        : percentage >= 60
-          ? 'Zelo dobro!'
-          : percentage >= 40
-            ? 'Na pravi poti si!'
-            : 'Vsak poskus šteje!';
+const isEnglish = content.language === 'en';
+const locale = isEnglish ? 'en-GB' : 'sl-SI';
 
-  const motivationDescription =
-    percentage >= 80
-      ? 'Odlično poznaš geografijo Evrope. Nadaljuj tako!'
+const motivationMessage =
+  percentage === 100
+    ? (isEnglish ? 'Perfect score!' : 'Popoln rezultat!')
+    : percentage >= 80
+      ? (isEnglish ? 'Excellent work!' : 'Odlično opravljeno!')
       : percentage >= 60
-        ? 'Še malo vaje in dosežeš še boljši rezultat.'
-        : 'Preglej odgovore, ponovi snov in poskusi znova.';
+        ? (isEnglish ? 'Very good!' : 'Zelo dobro!')
+        : percentage >= 40
+          ? (isEnglish ? 'You are on the right track!' : 'Na pravi poti si!')
+          : (isEnglish ? 'Every attempt counts!' : 'Vsak poskus šteje!');
 
+const motivationDescription =
+  percentage >= 80
+    ? (isEnglish
+        ? 'You know European geography very well. Keep it up!'
+        : 'Odlično poznaš geografijo Evrope. Nadaljuj tako!')
+    : percentage >= 60
+      ? (isEnglish
+          ? 'A little more practice and you can achieve an even better result.'
+          : 'Še malo vaje in dosežeš še boljši rezultat.')
+      : (isEnglish
+          ? 'Review your answers, practise and try again.'
+          : 'Preglej odgovore, ponovi snov in poskusi znova.');
   return (
     <section className={styles.summary}>
       <header className={styles.header}>
@@ -90,7 +99,7 @@ const ResultSummary = ({
         </p>
 
         <h1 className={styles.points}>
-          {points.toLocaleString('sl-SI')}
+          {points.toLocaleString(locale)}
         </h1>
 
         <p className={styles.pointsLabel}>
@@ -100,12 +109,12 @@ const ResultSummary = ({
         <div className={styles.statsGrid}>
           <div className={styles.statBox}>
             <strong>{correctAnswers}/{totalQuestions}</strong>
-            <span>Pravilni odgovori</span>
+            <span>{isEnglish ? 'Correct answers' : 'Pravilni odgovori'}</span>
           </div>
 
           <div className={styles.statBox}>
             <strong>{percentage}%</strong>
-            <span>Uspešnost</span>
+            <span>{isEnglish ? 'Accuracy' : 'Uspešnost'}</span>
           </div>
 
           {stat && (
@@ -233,11 +242,11 @@ const ResultSummary = ({
                 {typeof result.distanceKm === 'number' ? (
                   <p className={`${styles.distance} ${distanceClass}`}>
                     {result.quality === 'good'
-                      ? 'Razdalja:'
-                      : 'Zgrešil si za:'}{' '}
+                      ? (isEnglish ? 'Distance:' : 'Razdalja:')
+                      : (isEnglish ? 'Missed by:' : 'Zgrešil si za:')}{' '}
 
                     <strong>
-                      {result.distanceKm.toLocaleString('sl-SI', {
+                      {result.distanceKm.toLocaleString(locale, {
                         maximumFractionDigits: 1,
                       })}{' '}
                       km
