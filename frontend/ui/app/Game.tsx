@@ -53,6 +53,7 @@ import {
   getBuildSentenceGame,
 } from '@/service/buildSentenceService';
 import { saveGameResult } from '@/service/resultsService';
+import { getSayItQuestions } from '@/service/sayItService';
 import { ApiError } from '@/api/api';
 import type {
   BuildSentenceQuestion,
@@ -63,6 +64,8 @@ import type {
   ListenAndFindQuestion,
   Question,
   ReadAndLocateQuestion,
+  SayItCategory,
+  SayItQuestion,
   TimedChallengeState,
 } from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
@@ -76,9 +79,12 @@ import UserProfile from './UserProfile';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import ListenPrompt from './ListenPrompt';
-import ModeIcon from './ModeIcon';
+import ModeIcon, { type ModeIconName } from './ModeIcon';
 import PointsAward from './PointsAward';
 import ReadPrompt from './ReadPrompt';
+import SayItPrompt from './SayItPrompt';
+import sayItStyles from './SayItPrompt.module.css';
+import type { SayItAttempt } from './sayItAnswer';
 import SentencePrompt from './SentencePrompt';
 import sentenceStyles from './SentencePrompt.module.css';
 import { useSentenceRound } from './useSentenceRound';
@@ -108,6 +114,17 @@ const BUILD_SENTENCE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...gameText.buildSentence.results,
   correctAnswerLabel: (answer) => gameText.buildSentence.results.correctAnswerLabel(String(answer)),
 };
+const SAY_IT_SUMMARY_CONTENT: ResultSummaryContent = {
+  ...RESULT_SUMMARY_CONTENT,
+  ...gameText.sayIt.results,
+  correctAnswerLabel: (answer) => gameText.sayIt.results.correctAnswerLabel(String(answer)),
+};
+const SAY_IT_MODE = GAME_MODES.find((mode) => mode.kind === 'sayIt');
+const SAY_IT_CATEGORIES = [
+  { id: 'places', icon: 'countries' },
+  { id: 'phrases', icon: 'sentence' },
+  { id: 'mixed', icon: 'microphone' },
+] as const satisfies readonly { id: SayItCategory; icon: ModeIconName }[];
 const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.timedChallenge.results,
@@ -154,17 +171,20 @@ const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
 const formatDistance = (distanceKm: number) =>
   distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${Math.round(distanceKm)} km`;
 
-type GameQuestion = Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion;
+type GameQuestion = Question | CountryGuessQuestion | ListenAndFindQuestion | ReadAndLocateQuestion | BuildSentenceQuestion | SayItQuestion;
 
 // Povedi imajo premešane besede namesto besedila vprašanja
 const isSentenceQuestion = (question: GameQuestion): question is BuildSentenceQuestion =>
   'words' in question && Array.isArray(question.words);
 
+// Izrazi za izgovarjavo imajo angleško besedilo namesto vprašanja
+const isSayItQuestion = (question: GameQuestion): question is SayItQuestion => 'english' in question;
+
 // Začasni identifikator (UUID) imajo vprašanja z angleškim opisom; način loči activeMode.kind
 const isDescriptionQuestion = (
   question: GameQuestion,
 ): question is ListenAndFindQuestion | ReadAndLocateQuestion =>
-  typeof question.id === 'string' && !isSentenceQuestion(question);
+  typeof question.id === 'string' && !isSentenceQuestion(question) && !isSayItQuestion(question);
 
 // Samo vprašanja načina Ugotovi državo imajo seznam držav za označevanje na zemljevidu
 const isCountryGuessQuestion = (question: Question): question is CountryGuessQuestion =>
@@ -184,6 +204,9 @@ function Game() {
   const checkingAnswer = useRef(false);
   const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
   const sentenceRound = useSentenceRound();
+  // Drugi korak izbire pri Say it: Europe in skupina, ki se nalaga
+  const [isChoosingSayIt, setIsChoosingSayIt] = useState(false);
+  const [loadingSayItCategory, setLoadingSayItCategory] = useState<SayItCategory | null>(null);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
   // Prepreči, da bi se rezultat iste igre shranil večkrat
@@ -233,8 +256,13 @@ function Game() {
   const isBuildSentence = game.activeMode?.kind === 'buildSentence';
   const sentenceQuestion =
     isBuildSentence && activeQuestion && isSentenceQuestion(activeQuestion) ? activeQuestion : undefined;
+  const isSayIt = game.activeMode?.kind === 'sayIt';
+  const sayItQuestion = isSayIt && activeQuestion && isSayItQuestion(activeQuestion) ? activeQuestion : undefined;
   const currentQuestion =
-    activeQuestion && !isDescriptionQuestion(activeQuestion) && !isSentenceQuestion(activeQuestion)
+    activeQuestion &&
+    !isDescriptionQuestion(activeQuestion) &&
+    !isSentenceQuestion(activeQuestion) &&
+    !isSayItQuestion(activeQuestion)
       ? activeQuestion
       : undefined;
   const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
@@ -317,6 +345,8 @@ function Game() {
     setIsCheckingAnswer(false);
     resultSaved.current = false;
     sentenceRound.reset();
+    setIsChoosingSayIt(false);
+    setLoadingSayItCategory(null);
     clearMap();
     timed.reset();
     dispatch({ type: 'reset', phase });
@@ -387,7 +417,39 @@ function Game() {
     }
   };
 
+  const startSayIt = async (category: SayItCategory) => {
+    if (!SAY_IT_MODE) return;
+    resetGame('selecting');
+    setIsChoosingSayIt(true);
+    setLoadingSayItCategory(category);
+    const requestId = ++modeRequestId.current;
+    dispatch({ type: 'loading', modeId: SAY_IT_MODE.id });
+    try {
+      const questions = await getSayItQuestions(category);
+      if (requestId !== modeRequestId.current) return;
+      if (questions.length === 0) {
+        dispatch({ type: 'error', message: gameText.sayIt.errors.noContent });
+        return;
+      }
+      dispatch({ type: 'modeLoaded', mode: SAY_IT_MODE, questions });
+    } catch (error) {
+      if (requestId === modeRequestId.current) {
+        dispatch({ type: 'error', message: gameText.errors.loadQuestions(errorMessage(error)) });
+      }
+    } finally {
+      if (requestId === modeRequestId.current) {
+        setLoadingSayItCategory(null);
+        dispatch({ type: 'loading', modeId: null });
+      }
+    }
+  };
+
   const selectMode = async (mode: GameMode) => {
+    if (mode.kind === 'sayIt') {
+      resetGame('selecting');
+      setIsChoosingSayIt(true);
+      return;
+    }
     if (mode.kind === 'timedChallenge') {
       await startTimedChallenge(mode);
       return;
@@ -445,7 +507,7 @@ function Game() {
   };
 
   const selectMapLocation = (data: EuropeMapClickEvent) => {
-    if (game.phase !== 'started' || isCountryGuess || isBuildSentence || isAnswerSubmitted || checkingAnswer.current) {
+    if (game.phase !== 'started' || isCountryGuess || isBuildSentence || isSayIt || isAnswerSubmitted || checkingAnswer.current) {
       return;
     }
     if (isTimedChallenge && (timed.phase !== 'playing' || timed.isSubmitting)) {
@@ -465,6 +527,7 @@ function Game() {
       game.phase !== 'started' ||
       !activeQuestion ||
       isSentenceQuestion(activeQuestion) ||
+      isSayItQuestion(activeQuestion) ||
       !game.selectedCoordinates ||
       !answer ||
       isAnswerSubmitted ||
@@ -639,6 +702,35 @@ function Game() {
     }
   };
 
+  // Točke prinese samo prvi oddani odgovor, null pomeni preskočen izraz
+  const submitSayIt = (attempt: SayItAttempt | null) => {
+    if (game.phase !== 'started' || !sayItQuestion || isAnswerSubmitted) return;
+    const isCorrect = attempt?.isCorrect ?? false;
+    dispatch({
+      type: 'submitAnswer',
+      feedback: isCorrect ? 'correct' : 'incorrect',
+      result: {
+        prompt: sayItQuestion.english,
+        submittedAnswer: attempt
+          ? gameText.sayIt.recognizedAnswer(attempt.transcript)
+          : gameText.sayIt.skippedAnswer,
+        correctAnswer: sayItQuestion.english,
+        isCorrect,
+        pointsEarned: isCorrect ? maxPointsPerQuestion : 0,
+        quality: isCorrect ? 'good' : 'bad',
+      },
+    });
+  };
+
+  // Brez prepoznavanja govora igralec samo posluša, zato na koncu ni rezultata
+  const nextSayItPractice = () => {
+    if (game.questionIndex === game.questions.length - 1) {
+      newGame();
+      return;
+    }
+    dispatch({ type: 'nextQuestion' });
+  };
+
   // Po odgovoru strežnik takoj vrne naslednje vprašanje, zato gumba za naprej ni
   const submitTimedAnswer = async () => {
     if (!game.selectedCoordinates || !game.selectedAnswer) return;
@@ -691,6 +783,14 @@ function Game() {
     if (!isAnswerSubmitted || checkingAnswer.current) return;
     if (game.questionIndex === game.questions.length - 1) {
       dispatch({ type: 'phase', phase: 'completed' });
+      // Igre brez prepoznanega govora (npr. brez mikrofona) ne štejemo na lestvico
+      if (
+        isSayIt &&
+        game.questionResults.every(({ submittedAnswer }) => submittedAnswer === gameText.sayIt.skippedAnswer)
+      ) {
+        if (auth.user) dispatch({ type: 'error', message: gameText.sayIt.errors.nothingRecognized });
+        return;
+      }
       saveResult({
         score: game.points,
         correctAnswers: game.correctAnswers,
@@ -959,7 +1059,9 @@ function Game() {
                   ? COUNTRY_GUESS_SUMMARY_CONTENT
                   : isBuildSentence
                     ? BUILD_SENTENCE_SUMMARY_CONTENT
-                    : RESULT_SUMMARY_CONTENT
+                    : isSayIt
+                      ? SAY_IT_SUMMARY_CONTENT
+                      : RESULT_SUMMARY_CONTENT
               }
               stat={
                 isCountryGuess
@@ -1202,7 +1304,23 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && !isListenAndFind && !isReadAndLocate && !isBuildSentence && (
+          {isGameRunning && sayItQuestion && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" className={sayItStyles.panel}>
+              <SayItPrompt
+                key={sayItQuestion.id}
+                question={sayItQuestion}
+                questionLabel={gameText.sayIt.label(game.questionIndex + 1, game.questions.length)}
+                isLastQuestion={game.questionIndex === game.questions.length - 1}
+                feedback={feedback}
+                submittedAnswer={game.questionResults[game.questionIndex]?.submittedAnswer}
+                onSubmit={submitSayIt}
+                onSkip={() => submitSayIt(null)}
+                onNext={nextQuestion}
+                onPracticeNext={nextSayItPractice}
+              />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && !isListenAndFind && !isReadAndLocate && !isBuildSentence && !isSayIt && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
                 question={currentQuestion}
@@ -1249,14 +1367,27 @@ function Game() {
         backButton={
           gameState === 'selecting'
             ? {
-                onClick: back,
+                // Pri izbiri skupine se vrnemo na seznam načinov igre
+                onClick: isChoosingSayIt ? newGame : back,
                 label: gameText.controls.back,
               }
             : undefined
         }
         eyebrow={isPaused ? gameText.controls.pausedEyebrow : gameText.controls.readyEyebrow}
-        title={isPaused ? gameText.controls.pausedTitle : gameText.controls.chooseModeTitle}
-        description={isPaused ? gameText.controls.pausedDescription : gameText.controls.chooseModeDescription}
+        title={
+          isPaused
+            ? gameText.controls.pausedTitle
+            : isChoosingSayIt
+              ? gameText.sayIt.chooseCategoryTitle
+              : gameText.controls.chooseModeTitle
+        }
+        description={
+          isPaused
+            ? gameText.controls.pausedDescription
+            : isChoosingSayIt
+              ? gameText.sayIt.chooseCategoryDescription
+              : gameText.controls.chooseModeDescription
+        }
         footer={
           game.activeMode && (
             <div className={styles.pauseActions}>
@@ -1292,6 +1423,22 @@ function Game() {
           </div>
         )}
         {!game.activeMode &&
+          isChoosingSayIt &&
+          SAY_IT_CATEGORIES.map(({ id, icon }) => (
+            <Card key={id} disabled={loadingSayItCategory !== null} onClick={() => void startSayIt(id)}>
+              <span className={styles.cardIcon}>
+                <ModeIcon name={icon} />
+              </span>
+              <span className={styles.cardTitle}>{gameText.sayIt.categories[id].name}</span>
+              <span className={styles.cardDescription}>{gameText.sayIt.categories[id].description}</span>
+              <span className={styles.cardAction}>
+                {loadingSayItCategory === id ? gameText.modes.loadingAction : gameText.modes.startAction}
+                {loadingSayItCategory !== id && <span> {gameText.modes.actionArrow}</span>}
+              </span>
+            </Card>
+          ))}
+        {!game.activeMode &&
+          !isChoosingSayIt &&
           GAME_MODES.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
               <span className={styles.cardIcon}>
