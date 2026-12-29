@@ -51,6 +51,22 @@ function place(
     questionId,
   };
 }
+// Pomožna funkcija za ustvarjanje povedi za igro Build a sentence
+function sentence(
+  id: string,
+  english: string,
+  slovenian: string,
+  acceptedOrders: string[] = []
+): NewEnglishContent {
+  return {
+    id,
+    type: "sentence",
+    topic: BUILD_A_SENTENCE_TOPIC,
+    english,
+    slovenian,
+    acceptedOrders,
+  };
+}
 
 export const seedEnglishContents: NewEnglishContent[] = [
 
@@ -749,4 +765,222 @@ export const seedEnglishContents: NewEnglishContent[] = [
   place("read-crete-01", 6007,
     "The Minoan civilisation flourished in this Greek region during the Bronze Age, and the ruins of its great palace can be visited at Knossos. The regional university has campuses in Rethymno and Heraklion. In the south-west, hikers can walk through the Samaria Gorge down to the Libyan Sea.",
     READ_AND_LOCATE_TOPIC),
+
+    // BUILD A SENTENCE – evropske države
+  sentence("sentence-countries-01",
+    "Although Switzerland is not a member of the European Union, it maintains close economic relations with its neighbours.",
+    "Čeprav Švica ni članica Evropske unije, ohranja tesne gospodarske odnose s svojimi sosedami."),
+
+
+  sentence("sentence-countries-02",
+    "Despite its relatively small size, Slovenia offers a wide variety of natural landscapes.",
+    "Kljub svoji razmeroma majhni velikosti Slovenija ponuja veliko raznolikost naravnih pokrajin.",
+    [
+      "Slovenia offers a wide variety of natural landscapes despite its relatively small size."
+    ]),
+
+  sentence("sentence-countries-03",
+    "If you enjoy Mediterranean cuisine, Greece might be an ideal destination.",
+    "Če uživaš v sredozemski kulinariki, je Grčija morda idealna destinacija.",
+    [
+      "Greece might be an ideal destination if you enjoy Mediterranean cuisine."
+    ]),
+
+  sentence("sentence-countries-04",
+    "Because of its geographical location, Iceland has a distinctive natural environment.",
+    "Zaradi svoje geografske lege ima Islandija posebno naravno okolje.",
+    [
+      "Iceland has a distinctive natural environment because of its geographical location."
+    ]),
+
+  sentence("sentence-countries-05",
+    "While exploring Portugal, visitors can discover both coastal towns and historic villages.",
+    "Med raziskovanjem Portugalske lahko obiskovalci odkrivajo obalna mesta in zgodovinske vasi.",
+    [
+      "Visitors can discover both coastal towns and historic villages while exploring Portugal."
+    ]),
+
+  sentence("sentence-countries-06",
+    "Although Norway has a relatively cold climate, its landscapes attract many international visitors.",
+    "Čeprav ima Norveška razmeroma hladno podnebje, njene pokrajine privabljajo številne mednarodne obiskovalce.",
+    [
+      "Its landscapes attract many international visitors although Norway has a relatively cold climate."
+    ]),
+
+    // BUILD A SENTENCE – evropska mesta
+
+  sentence("sentence-cities-01",
+    "While visiting Vienna, travellers can explore museums and attend classical music concerts.",
+    "Med obiskom Dunaja lahko popotniki raziskujejo muzeje in obiskujejo koncerte klasične glasbe.",
+    [
+      "Travellers can explore museums and attend classical music concerts while visiting Vienna."
+    ]),
+
+  sentence("sentence-cities-02",
+    "Because of its remarkable architecture, Barcelona attracts visitors from around the world.",
+    "Barcelona zaradi svoje izjemne arhitekture privablja obiskovalce z vsega sveta.",
+    [
+      "Barcelona attracts visitors from around the world because of its remarkable architecture."
+    ]),
+
+  sentence("sentence-cities-03",
+    "If you are interested in ancient history, you should consider visiting Rome.",
+    "Če te zanima antična zgodovina, bi moral razmisliti o obisku Rima.",
+    [
+      "You should consider visiting Rome if you are interested in ancient history."
+    ]),
+
+  sentence("sentence-cities-04",
+    "Instead of travelling by car, visitors to Amsterdam can explore the city by bicycle.",
+    "Namesto potovanja z avtomobilom lahko obiskovalci Amsterdama mesto raziskujejo s kolesom.",
+    [
+      "Visitors to Amsterdam can explore the city by bicycle instead of travelling by car."
+    ]),
+
+  sentence("sentence-cities-05",
+    "Having arrived in Prague, the students decided to explore the historic city centre.",
+    "Po prihodu v Prago so se študenti odločili raziskati zgodovinsko mestno središče.",
+    [
+      "The students decided to explore the historic city centre having arrived in Prague."
+    ]),
+
+  sentence("sentence-cities-06",
+    "In Sarajevo, visitors can experience the influence of several different cultures.",
+    "V Sarajevu lahko obiskovalci izkusijo vpliv več različnih kultur.",
+    [
+      "Visitors can experience the influence of several different cultures in Sarajevo."
+    ]),
+
+    // BUILD A SENTENCE – študij v tujini
+
+  sentence("sentence-study-01",
+    "Before applying for an exchange programme, students should carefully review the admission requirements.",
+    "Pred prijavo na program izmenjave morajo študenti natančno pregledati vpisne pogoje.",
+    [
+      "Students should carefully review the admission requirements before applying for an exchange programme."
+    ]),
+
+  sentence("sentence-study-02",
+    "Although the lectures were challenging, I managed to complete all my assignments.",
+    "Čeprav so bila predavanja zahtevna, mi je uspelo opraviti vse študijske obveznosti.",
+    [
+      "I managed to complete all my assignments although the lectures were challenging."
+    ]),
+
+  sentence("sentence-study-03",
+    "If I had known about the scholarship, I would have applied earlier.",
+    "Če bi vedela za štipendijo, bi se prijavila prej.",
+    [
+      "I would have applied earlier if I had known about the scholarship."
+    ]),
+
+  sentence("sentence-study-04",
+    "By participating in international projects, students can improve their communication skills.",
+    "S sodelovanjem pri mednarodnih projektih lahko študenti izboljšajo svoje komunikacijske sposobnosti.",
+    [
+      "Students can improve their communication skills by participating in international projects."
+    ]),
+
+  sentence("sentence-study-05",
+    "Unless the application is submitted on time, it will not be considered.",
+    "Če prijava ni oddana pravočasno, ne bo obravnavana.",
+    [
+      "It will not be considered unless the application is submitted on time."
+    ]),
+
+  sentence("sentence-study-06",
+    "During my semester abroad, I became more confident when communicating in English.",
+    "Med semestrom v tujini sem postala samozavestnejša pri sporazumevanju v angleščini.",
+    [
+      "I became more confident when communicating in English during my semester abroad."
+    ]),
+
+    // BUILD A SENTENCE – nastanitev
+
+  sentence("sentence-accommodation-01",
+    "Before signing the rental agreement, you should check whether electricity is included.",
+    "Pred podpisom najemne pogodbe moraš preveriti, ali je elektrika vključena v ceno.",
+    [
+      "You should check whether electricity is included before signing the rental agreement."
+    ]),
+
+  sentence("sentence-accommodation-02",
+    "Although accommodation was expensive, I decided to stay near the university.",
+    "Čeprav je bila nastanitev draga, sem se odločila ostati v bližini univerze.",
+    [
+      "I decided to stay near the university although accommodation was expensive."
+    ]),
+
+  sentence("sentence-accommodation-03",
+    "If the landlord agrees, we could extend our rental contract until September.",
+    "Če se najemodajalec strinja, bi lahko najemno pogodbo podaljšali do septembra.",
+    [
+      "We could extend our rental contract until September if the landlord agrees."
+    ]),
+
+  sentence("sentence-accommodation-04",
+    "To reduce living expenses, many international students choose to share an apartment.",
+    "Da bi zmanjšali življenjske stroške, se številni mednarodni študenti odločijo za skupno bivanje v stanovanju.",
+    [
+      "Many international students choose to share an apartment to reduce living expenses."
+    ]),
+
+  sentence("sentence-accommodation-05",
+    "Unless otherwise stated, the deposit will be returned at the end of the tenancy.",
+    "Če ni določeno drugače, bo varščina vrnjena ob koncu najemnega razmerja.",
+    [
+      "The deposit will be returned at the end of the tenancy unless otherwise stated."
+    ]),
+
+  sentence("sentence-accommodation-06",
+    "After comparing several accommodation options, we chose an apartment within walking distance of campus.",
+    "Po primerjavi več možnosti nastanitve smo izbrali stanovanje, ki je od kampusa oddaljeno le kratek sprehod.",
+    [
+      "We chose an apartment within walking distance of campus after comparing several accommodation options."
+    ]),
+
+    // BUILD A SENTENCE – promet in potovanja
+
+  sentence("sentence-transport-01",
+    "Because the train had been delayed, we missed our connecting bus.",
+    "Ker je imel vlak zamudo, smo zamudili avtobusno povezavo.",
+    [
+      "We missed our connecting bus because the train had been delayed."
+    ]),
+
+  sentence("sentence-transport-02",
+    "Before travelling abroad, passengers should check the validity of their travel documents.",
+    "Pred potovanjem v tujino morajo potniki preveriti veljavnost svojih potovalnih dokumentov.",
+    [
+      "Passengers should check the validity of their travel documents before travelling abroad."
+    ]),
+
+  sentence("sentence-transport-03",
+    "If public transport were more reliable, fewer people would depend on private cars.",
+    "Če bi bil javni prevoz zanesljivejši, bi bilo manj ljudi odvisnih od osebnih avtomobilov.",
+    [
+      "Fewer people would depend on private cars if public transport were more reliable."
+    ]),
+
+  sentence("sentence-transport-04",
+    "Due to adverse weather conditions, several international flights were cancelled.",
+    "Zaradi neugodnih vremenskih razmer je bilo odpovedanih več mednarodnih letov.",
+    [
+      "Several international flights were cancelled due to adverse weather conditions."
+    ]),
+
+  sentence("sentence-transport-05",
+    "To avoid unnecessary delays, travellers should purchase their tickets in advance.",
+    "Da bi se izognili nepotrebnim zamudam, morajo potniki vozovnice kupiti vnaprej.",
+    [
+      "Travellers should purchase their tickets in advance to avoid unnecessary delays."
+    ]),
+
+  sentence("sentence-transport-06",
+    "Whenever possible, students should consider travelling by train rather than by plane.",
+    "Kadar je mogoče, bi morali študenti razmisliti o potovanju z vlakom namesto z letalom.",
+    [
+      "Students should consider travelling by train rather than by plane whenever possible."
+    ]),
 ];
+
