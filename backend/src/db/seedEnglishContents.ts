@@ -576,6 +576,221 @@ export const seedEnglishContents: NewEnglishContent[] = [
   place("geography-barcelona-02", 3004,
     "Located in Catalonia, this Spanish city hosted the 1992 Summer Olympic Games."),
 
+  // Dodatna vsebina za igro Listen and find (B2)
+  // Kratki opisi evropskih mest za slušno razumevanje.
+  // Geografske koordinate so določene v povezanih vprašanjih.
+
+  // Bern, Švica
+  place("geography-bern-01", 1007,
+    "This Swiss city is surrounded on three sides by the River Aare and is recognised for its well-preserved medieval architecture."),
+
+  place("geography-bern-02", 1007,
+    "Albert Einstein developed his special theory of relativity while working in this city, which serves as the federal capital of Switzerland."),
+
+  // Sofia, Bolgarija
+  place("geography-sofia-01", 1020,
+    "Situated at the foot of Vitosha Mountain, this European capital combines ancient historical monuments with modern urban development."),
+
+  place("geography-sofia-02", 1020,
+    "The Alexander Nevsky Cathedral is one of the most impressive architectural landmarks in this Bulgarian capital."),
+
+  // Bucharest, Romunija
+  place("geography-bucharest-01", 1021,
+    "This Romanian capital is home to the enormous Palace of Parliament, which dominates part of the city centre."),
+
+  place("geography-bucharest-02", 1021,
+    "Once referred to as Little Paris, this city is recognised for its elegant historical buildings and wide boulevards."),
+
+  // Riga, Latvija
+  place("geography-riga-01", 1026,
+    "This Baltic capital is particularly well known for its impressive collection of Art Nouveau buildings and its historic centre."),
+
+  place("geography-riga-02", 1026,
+    "Located along the River Daugava, this Latvian city has a central market housed in former airship hangars."),
+
+  // Tallinn, Estonija
+  place("geography-tallinn-01", 1027,
+    "This Estonian capital is surrounded by medieval walls and is recognised for its remarkably well-preserved old town."),
+
+  place("geography-tallinn-02", 1027,
+    "Situated on the southern coast of the Gulf of Finland, this city combines medieval architecture with a highly developed digital economy."),
+
+  // Vilnius, Litva
+  place("geography-vilnius-01", 1028,
+    "This Lithuanian capital is distinguished by its Baroque architecture and one of the largest historic centres in Eastern Europe."),
+
+  place("geography-vilnius-02", 1028,
+    "A historic tower named after Grand Duke Gediminas overlooks this city, which is also home to a centuries-old university."),
+
+  // Helsinki, Finska
+  place("geography-helsinki-01", 1029,
+    "This Nordic capital is located on the Gulf of Finland and is internationally recognised for its modern design and architecture."),
+
+  place("geography-helsinki-02", 1029,
+    "Visitors to this Finnish city can explore the historic Suomenlinna sea fortress, which extends across several islands."),
+
+  // Oslo, Norveška
+  place("geography-oslo-01", 1031,
+    "Surrounded by forests and hills, this Norwegian capital lies at the northern end of a large fjord."),
+
+  place("geography-oslo-02", 1031,
+    "This Scandinavian city is known for its modern waterfront opera house and museums dedicated to maritime history."),
+
+  // Reykjavik, Islandija
+  place("geography-reykjavik-01", 1033,
+    "This northern capital benefits from geothermal energy, which is widely used to heat homes and public buildings."),
+
+  place("geography-reykjavik-02", 1033,
+    "The distinctive Hallgrimskirkja church overlooks this Icelandic city, which is surrounded by dramatic volcanic landscapes."),
+
+  // Dublin, Irska
+  place("geography-dublin-01", 1034,
+    "This Irish capital has a rich literary heritage and is home to the historic Trinity College and the Book of Kells."),
+
+  place("geography-dublin-02", 1034,
+    "The River Liffey divides this city, which is internationally associated with writers such as James Joyce and Oscar Wilde."),
+
+  // Brussels, Belgija
+  place("geography-brussels-01", 1037,
+    "Several major European Union institutions are headquartered in this Belgian capital, making it an important political centre."),
+
+  place("geography-brussels-02", 1037,
+    "The Atomium and the beautifully decorated Grand Place are among the most recognisable landmarks in this European capital."),
+
+  // Valletta, Malta
+  place("geography-valletta-01", 1040,
+    "This small Mediterranean capital is surrounded by historic fortifications built by the Knights of St John."),
+
+  place("geography-valletta-02", 1040,
+    "Located on a narrow peninsula, this Maltese city is recognised for its Baroque architecture and natural harbours."),
+
+  // Milan, Italija
+  place("geography-milan-01", 3003,
+    "This northern Italian city is internationally recognised as a major centre of fashion, finance and industrial design."),
+
+  place("geography-milan-02", 3003,
+    "An impressive Gothic cathedral dominates the central square of this city, which is also home to the famous La Scala opera house."),
+
+  // Munich, Nemčija
+  place("geography-munich-01", 3005,
+    "This Bavarian city attracts international visitors with its traditional Oktoberfest celebrations and historic architecture."),
+
+  place("geography-munich-02", 3005,
+    "Located in southern Germany, this city is an important centre of technology, automotive engineering and higher education."),
+
+  // Hamburg, Nemčija
+  place("geography-hamburg-01", 3006,
+    "Situated along the River Elbe, this German city has one of the largest and most significant ports in Europe."),
+
+  place("geography-hamburg-02", 3006,
+    "The historic Speicherstadt warehouse district and the modern Elbphilharmonie concert hall reflect this city's maritime heritage."),
+
+  // Frankfurt, Nemčija
+  place("geography-frankfurt-01", 3007,
+    "This German city is distinguished by its modern skyline and its role as a major international financial centre."),
+
+  place("geography-frankfurt-02", 3007,
+    "The European Central Bank is headquartered in this city, which lies along the River Main."),
+
+  // Cologne, Nemčija
+  place("geography-cologne-01", 3008,
+    "This German city is famous for its enormous Gothic cathedral, which stands close to the banks of the Rhine."),
+
+  place("geography-cologne-02", 3008,
+    "Known for its lively carnival celebrations, this historic city also gave its name to a popular type of perfume."),
+
+  // Lyon, Francija
+  place("geography-lyon-01", 3010,
+    "Located where the Rhône and Saône rivers meet, this French city is widely recognised for its culinary traditions."),
+
+  place("geography-lyon-02", 3010,
+    "This city has a long history of silk production and attracts visitors with its annual Festival of Lights."),
+
+  // Naples, Italija
+  place("geography-naples-01", 3011,
+    "Situated near Mount Vesuvius, this southern Italian city is famous for its traditional pizza and historic streets."),
+
+  place("geography-naples-02", 3011,
+    "This Mediterranean port provides convenient access to the archaeological remains of Pompeii and the nearby island of Capri."),
+
+  // Venice, Italija
+  place("geography-venice-01", 3013,
+    "Built across numerous islands in a lagoon, this Italian city relies heavily on canals and boats for transportation."),
+
+  place("geography-venice-02", 3013,
+    "The Grand Canal, St Mark's Square and traditional gondolas are internationally recognised symbols of this historic city."),
+
+  // Edinburgh, Združeno kraljestvo
+  place("geography-edinburgh-01", 3015,
+    "This Scottish capital is dominated by a historic castle built on a rocky hill overlooking the city centre."),
+
+  place("geography-edinburgh-02", 3015,
+    "Every summer, international artists and performers gather in this city for its renowned cultural festivals."),
+
+  // Krakow, Poljska
+  place("geography-krakow-01", 3016,
+    "This former Polish capital is recognised for its medieval market square and the historic Wawel Royal Castle."),
+
+  place("geography-krakow-02", 3016,
+    "One of the oldest universities in Central Europe is located in this city, where Nicolaus Copernicus once studied."),
+
+  // Rotterdam, Nizozemska
+  place("geography-rotterdam-01", 3017,
+    "This Dutch city developed into a major international trading centre and is home to Europe's largest seaport."),
+
+  place("geography-rotterdam-02", 3017,
+    "Following extensive destruction during the Second World War, this city was rebuilt with innovative modern architecture."),
+
+  // Zurich, Švica
+  place("geography-zurich-01", 3019,
+    "Located beside a large lake, Switzerland's largest city is internationally recognised as a major financial centre."),
+
+  place("geography-zurich-02", 3019,
+    "This Swiss city is home to a renowned technical university where Albert Einstein studied and later taught."),
+
+  // Porto, Portugalska
+  place("geography-porto-01", 3023,
+    "Situated along the River Douro, this Portuguese city is internationally associated with the production and trade of fortified wine."),
+
+  place("geography-porto-02", 3023,
+    "Colourful buildings and impressive bridges characterise this historic city in northern Portugal."),
+
+  // Maribor, Slovenija
+  place("geography-maribor-01", 3024,
+    "This university city in northeastern Slovenia lies along the River Drava and has a long tradition of wine production."),
+
+  place("geography-maribor-02", 3024,
+    "Located near the Pohorje mountains, Slovenia's second-largest city is known for its historic grapevine and winter sports."),
+
+  // Split, Hrvaška
+  place("geography-split-01", 3025,
+    "This Croatian coastal city developed around an ancient palace constructed for the Roman emperor Diocletian."),
+
+  place("geography-split-02", 3025,
+    "Situated on the Adriatic coast, this city is an important transport connection to several Croatian islands."),
+
+  // Bologna, Italija
+  place("geography-bologna-01", 3034,
+    "This northern Italian city is home to one of the world's oldest universities and attracts thousands of international students."),
+
+  place("geography-bologna-02", 3034,
+    "Recognisable by its medieval towers and extensive covered walkways, this city is also celebrated for its culinary heritage."),
+
+  // Florence, Italija
+  place("geography-florence-01", 3035,
+    "This Italian city played a significant role in the development of Renaissance art, architecture and European culture."),
+
+  place("geography-florence-02", 3035,
+    "The Uffizi Gallery and the cathedral with Brunelleschi's enormous dome are among the main attractions of this Tuscan city."),
+
+  // Graz, Avstrija
+  place("geography-graz-01", 3043,
+    "Austria's second-largest city is recognised for its historic centre, universities and distinctive clock tower."),
+
+  place("geography-graz-02", 3043,
+    "Located along the River Mur, this Austrian university city combines traditional architecture with innovative contemporary design."),
+
+
   // READ AND LOCATE – daljši opisi mest in regij (B2)
   // Koordinate pravilne lokacije so v povezanem vprašanju (questionId)
 
