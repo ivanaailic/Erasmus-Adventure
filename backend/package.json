@@ -18,7 +18,8 @@
     "check:profile": "tsx src/db/checkProfile.ts",
     "check:location-game": "tsx src/db/checkLocationGame.ts",
     "check:build-sentence": "tsx src/db/checkBuildSentence.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:profile-leaderboard": "tsx src/db/checkProfileLeaderboard.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",
