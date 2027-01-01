@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+﻿import { randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
 import { db, pool } from "./index.js";
 import { gameResults, users } from "./schema.js";
@@ -159,7 +159,7 @@ try {
   const mode = (id: number) => modes.body.gameModes.find((entry: { gameModeId: number }) => entry.gameModeId === id);
   check(
     mode(1).gameMode === "cities" &&
-      mode(1).name === "Glavna mesta" &&
+      mode(1).name === "Capital cities" &&
       mode(1).maxScore === 10000 &&
       mode(1).gamesPlayed === 2 &&
       mode(1).totalScore === 13000 &&
@@ -173,7 +173,7 @@ try {
   );
   check(mode(3).gamesPlayed === 1 && mode(3).bestScore === 7 && mode(3).maxScore === 10, "Ugotovi državo ima svojo lestvico točk");
   check(mode(5).gamesPlayed === 1 && mode(5).totalScore === 3001, "rezultat iz POST /api/results je pri Otokih");
-  check(mode(7).name === "Časovni izziv" && mode(7).gamesPlayed === 1 && mode(7).bestScore === 12000, "časovni izziv je vključen");
+  check(mode(7).name === "Time challenge" && mode(7).gamesPlayed === 1 && mode(7).bestScore === 12000, "Time challenge je vključen");
   check(mode(2).gamesPlayed === 0 && mode(2).bestScore === null, "rezultat drugega uporabnika ni štet (Države)");
 
   // Zgodovina in strani
@@ -194,7 +194,7 @@ try {
   check(
     typeof game.id === "string" &&
       game.gameModeId === 7 &&
-      game.name === "Časovni izziv" &&
+      game.name === "Time challenge" &&
       game.difficulty === "medium" &&
       game.score === 12000 &&
       game.correctAnswers === 12 &&

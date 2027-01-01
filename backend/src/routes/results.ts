@@ -9,26 +9,41 @@ import { isDifficulty } from "../difficulty.js";
 const MAX_DURATION_MS = 2_147_483_647;
 
 const isCount = (value: unknown, max: number): value is number =>
-  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
+  Number.isInteger(value) &&
+  (value as number) >= 0 &&
+  (value as number) <= max;
 
-const resultError = (gameModeId: unknown, score: unknown, correctAnswers: unknown, durationMs: unknown) => {
-  const gameMode = Number.isInteger(gameModeId) ? gameModes[gameModeId as number] : undefined;
+const resultError = (
+  gameModeId: unknown,
+  score: unknown,
+  correctAnswers: unknown,
+  durationMs: unknown
+) => {
+  const gameMode = Number.isInteger(gameModeId)
+    ? gameModes[gameModeId as number]
+    : undefined;
+
   if (!gameMode) {
-    return `Polje gameModeId mora biti eno od: ${Object.keys(gameModes).join(", ")}`;
+    return `The gameModeId field must be one of: ${Object.keys(gameModes).join(", ")}`;
   }
-    // Rezultat časovnega izziva izračuna in shrani strežnik
+
+  // Rezultat časovnega izziva izračuna in shrani strežnik
   if (gameMode.serverOnly) {
-    return `Rezultat načina ${gameModeId} shrani strežnik ob koncu igre`;
+    return `The result for game mode ${gameModeId} is saved by the server when the game ends`;
   }
+
   if (!isCount(score, gameMode.maxScore)) {
-    return `Polje score mora biti celo število od 0 do ${gameMode.maxScore}`;
+    return `The score field must be an integer between 0 and ${gameMode.maxScore}`;
   }
+
   if (!isCount(correctAnswers, gameMode.maxCorrectAnswers)) {
-    return `Polje correctAnswers mora biti celo število od 0 do ${gameMode.maxCorrectAnswers}`;
+    return `The correctAnswers field must be an integer between 0 and ${gameMode.maxCorrectAnswers}`;
   }
+
   if (!isCount(durationMs, MAX_DURATION_MS)) {
-    return "Polje durationMs mora biti nenegativno celo število milisekund";
+    return "The durationMs field must be a non-negative integer in milliseconds";
   }
+
   return null;
 };
 
@@ -37,20 +52,27 @@ export const resultsRouter = Router();
 // Shrani rezultat končane igre. Uporabnik je vedno tisti iz žetona, ne iz telesa zahteve.
 resultsRouter.post("/", requireAuth, async (req, res) => {
   const {
-  gameModeId,
-  score,
-  correctAnswers,
-  durationMs,
-  difficulty = "medium",
-} = (req.body ?? {}) as Record<string, unknown>;
+    gameModeId,
+    score,
+    correctAnswers,
+    durationMs,
+    difficulty = "medium",
+  } = (req.body ?? {}) as Record<string, unknown>;
 
-if (!isDifficulty(difficulty)) {
-  res.status(400).json({
-    error: "Težavnost mora biti easy, medium ali hard",
-  });
-  return;
-}
-  const error = resultError(gameModeId, score, correctAnswers, durationMs);
+  if (!isDifficulty(difficulty)) {
+    res.status(400).json({
+      error: "Difficulty must be easy, medium or hard",
+    });
+    return;
+  }
+
+  const error = resultError(
+    gameModeId,
+    score,
+    correctAnswers,
+    durationMs
+  );
+
   if (error) {
     res.status(400).json({ error });
     return;
@@ -80,11 +102,17 @@ if (!isDifficulty(difficulty)) {
     });
   } catch (error) {
     // Žeton je veljaven, uporabnika pa medtem ni več v bazi
-    const { code } = ((error as Error).cause ?? {}) as { code?: string };
+    const { code } = ((error as Error).cause ?? {}) as {
+      code?: string;
+    };
+
     if (code === "23503") {
-      res.status(401).json({ error: "Prijava je potrebna" });
+      res.status(401).json({
+        error: "Authentication is required",
+      });
       return;
     }
+
     throw error;
   }
 });

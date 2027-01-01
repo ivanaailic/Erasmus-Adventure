@@ -41,7 +41,7 @@ function AccountControls({
         type="button"
         className={styles.profileButton}
         onClick={onProfile}
-        title="Odpri moj profil"
+        title="Open my profile"
       >
         <UserIcon />
         <span className={styles.accountName}>

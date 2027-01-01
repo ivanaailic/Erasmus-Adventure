@@ -57,7 +57,7 @@ const ResultSummary = ({
 
   const maximumPoints = totalQuestions * maxPointsPerQuestion;
 
-const isEnglish = content.language === 'en';
+const isEnglish = content.language !== 'sl';
 const locale = isEnglish ? 'en-GB' : 'sl-SI';
 
 const motivationMessage =
@@ -74,7 +74,7 @@ const motivationMessage =
 const motivationDescription =
   percentage >= 80
     ? (isEnglish
-        ? 'You know European geography very well. Keep it up!'
+        ? 'Great performance! Keep it up!'
         : 'Odlično poznaš geografijo Evrope. Nadaljuj tako!')
     : percentage >= 60
       ? (isEnglish

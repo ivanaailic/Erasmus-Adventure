@@ -13,14 +13,16 @@ englishContentsRouter.get("/", async (req, res, next) => {
     // Geografski opisi so dostopni prek endpointov posameznih iger
     if (type !== undefined && type !== "expression") {
       res.status(400).json({
-        error: "Prek tega endpointa so dostopni samo angleški izrazi",
+        error: "Only English expressions are available through this endpoint",
       });
       return;
     }
 
     // Preverjanje teme
     if (topic !== undefined && typeof topic !== "string") {
-      res.status(400).json({ error: "Neveljavna tema" });
+      res.status(400).json({
+        error: "Invalid topic",
+      });
       return;
     }
 

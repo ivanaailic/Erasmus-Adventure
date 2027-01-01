@@ -17,7 +17,10 @@ const port = Number(process.env.PORT ?? 8080);
 
 const app = express();
 
-app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:3000" }));
+app.use(cors({
+  origin: process.env.CORS_ORIGIN ?? "http://localhost:3000",
+}));
+
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
@@ -35,10 +38,14 @@ app.use("/api/build-a-sentence", buildSentenceRouter);
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   // Napake odjemalca, npr. neveljaven JSON, imajo status že nastavljen
   const status = error.status ?? 500;
+
   if (status >= 500) {
     console.error(error);
   }
-  res.status(status).json({ error: status >= 500 ? "Napaka na strežniku" : error.message });
+
+  res.status(status).json({
+    error: status >= 500 ? "Internal server error" : error.message,
+  });
 };
 
 app.use(handleError);

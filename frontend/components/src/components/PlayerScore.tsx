@@ -19,7 +19,7 @@ const PlayerScore = ({ name, points, pointsLabel }: PlayerScoreProps) => {
         <div className={styles.points}>
           <span className={styles.scoreLabel}>{pointsLabel}</span>
           <strong className={styles.scoreValue}>
-            {points.toLocaleString('sl-SI')}
+            {points.toLocaleString('en-GB')}
           </strong>
         </div>
       </aside>

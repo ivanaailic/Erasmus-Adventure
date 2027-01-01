@@ -288,13 +288,13 @@ try {
   const profileModes = await request("GET", "/profile/game-modes", alice.token);
   const profileMode = (id: number) => profileModes.body.gameModes.find((mode: { gameModeId: number }) => mode.gameModeId === id);
   check(
-    profileMode(LISTEN_AND_FIND_GAME_MODE_ID)?.name === "Poslušaj in poišči" &&
+    profileMode(LISTEN_AND_FIND_GAME_MODE_ID)?.name === "Listen and find" &&
       profileMode(LISTEN_AND_FIND_GAME_MODE_ID)?.gamesPlayed === 3 &&
       profileMode(LISTEN_AND_FIND_GAME_MODE_ID)?.maxScore === 10000,
     "profil: Poslušaj in poišči ima 3 igre in največ 10000 točk",
   );
   check(
-    profileMode(READ_AND_LOCATE_GAME_MODE_ID)?.name === "Preberi in poišči" &&
+    profileMode(READ_AND_LOCATE_GAME_MODE_ID)?.name === "Read and locate" &&
       profileMode(READ_AND_LOCATE_GAME_MODE_ID)?.gamesPlayed === 3,
     "profil: Preberi in poišči ima 3 igre",
   );

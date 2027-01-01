@@ -464,7 +464,7 @@ try {
   const profileModes = await request("GET", "/profile/game-modes", alice.token);
   const profileMode = profileModes.body.gameModes.find((mode: { gameModeId: number }) => mode.gameModeId === gameModeId);
   check(
-    profileMode?.name === "Sestavi poved" &&
+    profileMode?.name === "Build a sentence: Europe" &&
       profileMode?.gameMode === "build_a_sentence" &&
       profileMode?.gamesPlayed === 3 &&
       profileMode?.maxScore === 10000,

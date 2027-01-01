@@ -60,13 +60,13 @@ const Leaderboards = ({
           {difficulties && difficulties.length > 0 && onDifficultyChange && (
           <div className={styles.difficultyFilter}>
             <span className={styles.difficultyLabel}>
-              Težavnost
+              Difficulty
             </span>
 
             <div
               className={styles.periods}
               role="group"
-              aria-label="Težavnost"
+              aria-label="Difficulty"
             >
               {difficulties.map((difficulty) => (
                 <button

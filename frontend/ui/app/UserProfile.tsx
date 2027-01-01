@@ -22,10 +22,10 @@ type Props = {
 };
 
 const number = (value: number | null) =>
-  value === null ? '—' : value.toLocaleString('sl-SI');
+  value === null ? '—' : value.toLocaleString('en-GB');
 
 const date = (value: string | null) =>
-  value ? new Date(value).toLocaleDateString('sl-SI') : '—';
+  value ? new Date(value).toLocaleDateString('en-GB') : '—';
 
 const duration = (ms: number) => {
   const seconds = Math.floor(ms / 1000);
@@ -38,9 +38,9 @@ const duration = (ms: number) => {
 };
 
 const difficulties = {
-  easy: 'Lahka',
-  medium: 'Srednja',
-  hard: 'Težka',
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
 };
 
 export default function UserProfile({ onClose }: Props) {
@@ -84,7 +84,7 @@ export default function UserProfile({ onClose }: Props) {
           setError(
             err instanceof Error
               ? err.message
-              : 'Napaka pri nalaganju profila.'
+              : 'Could not load the profile.'
           );
         }
       })
@@ -109,7 +109,7 @@ export default function UserProfile({ onClose }: Props) {
       })
       .catch(() => {
         if (active) {
-          setHistoryError('Zgodovine iger ni bilo mogoče naložiti.');
+          setHistoryError('Could not load game history.');
         }
       })
       .finally(() => {
@@ -132,23 +132,23 @@ export default function UserProfile({ onClose }: Props) {
       }}
     >
       <div className={styles.top}>
-        <span className={styles.eyebrow}>MOJ RAČUN</span>
+        <span className={styles.eyebrow}>MY ACCOUNT</span>
 
         <button
           type="button"
           className={styles.close}
           onClick={onClose}
-          aria-label="Zapri profil"
+          aria-label="Close profile"
         >
           ×
         </button>
       </div>
 
       <h1 id="profile-title" className={styles.title}>
-        Moj profil
+        My profile
       </h1>
 
-      {loading && <p>Nalaganje profila ...</p>}
+      {loading && <p>Loading profile…</p>}
       {error && <p className={styles.error}>{error}</p>}
 
       {user && stats && (
@@ -162,23 +162,23 @@ export default function UserProfile({ onClose }: Props) {
               <h2>{user.username}</h2>
               <p>{user.email}</p>
               <small>
-                Član od {date(user.createdAt)}
+                Member since {date(user.createdAt)}
               </small>
             </div>
           </div>
 
           <h2 className={styles.sectionTitle}>
-            Moja statistika
+            My statistics
           </h2>
 
           <div className={styles.stats}>
             {[
-              ['Odigrane igre', number(stats.gamesPlayed)],
-              ['Skupne točke', number(stats.totalScore)],
-              ['Pravilni odgovori', number(stats.totalCorrectAnswers)],
-              ['Najboljši rezultat', number(stats.bestScore)],
-              ['Povprečne točke', number(stats.averageScore)],
-              ['Čas igranja', duration(stats.totalDurationMs)],
+              ['Games played', number(stats.gamesPlayed)],
+              ['Total points', number(stats.totalScore)],
+              ['Correct answers', number(stats.totalCorrectAnswers)],
+              ['Best score', number(stats.bestScore)],
+              ['Average points', number(stats.averageScore)],
+              ['Play time', duration(stats.totalDurationMs)],
             ].map(([label, value]) => (
               <div className={styles.stat} key={label}>
                 <strong>{value}</strong>
@@ -188,11 +188,11 @@ export default function UserProfile({ onClose }: Props) {
           </div>
 
           <p className={styles.lastPlayed}>
-            Zadnja odigrana igra: {date(stats.lastPlayedAt)}
+            Last played game: {date(stats.lastPlayedAt)}
           </p>
 
           <h2 className={styles.sectionTitle}>
-            Uspešnost po načinih igre
+            Performance by game mode
           </h2>
 
           <div className={styles.modes}>
@@ -208,7 +208,7 @@ export default function UserProfile({ onClose }: Props) {
                 </span>
 
                 <span>
-                  Povprečni rezultat: {number(mode.averageScore)}
+                  Average score: {number(mode.averageScore)}
                 </span>
 
                 <span>
@@ -220,23 +220,23 @@ export default function UserProfile({ onClose }: Props) {
                 </span>
 
                 {mode.gamesPlayed === 0 && (
-                  <small>Način še ni bil odigran.</small>
+                  <small>This game mode has not been played yet.</small>
                 )}
               </article>
             ))}
           </div>
 
           <h2 className={styles.sectionTitle}>
-            Zgodovina iger
+            Game history
           </h2>
 
           {historyLoading ? (
-            <p>Nalaganje zgodovine ...</p>
+            <p>Loading game history…</p>
           ) : historyError ? (
             <p className={styles.error}>{historyError}</p>
           ) : history?.games.length === 0 ? (
             <p className={styles.empty}>
-              Še nimaš odigranih iger. Začni prvi kviz!
+              You have not played any games yet. Start your first quiz!
             </p>
           ) : (
             history && (
@@ -245,12 +245,12 @@ export default function UserProfile({ onClose }: Props) {
                   <table className={styles.table}>
                     <thead>
                       <tr>
-                        <th>Način igre</th>
-                        <th>Težavnost</th>
-                        <th>Točke</th>
-                        <th>Pravilni</th>
-                        <th>Čas</th>
-                        <th>Datum</th>
+                        <th>Game mode</th>
+                        <th>Difficulty</th>
+                        <th>Points</th>
+                        <th>Correct answers</th>
+                        <th>Time</th>
+                        <th>Date</th>
                       </tr>
                     </thead>
 
@@ -278,7 +278,7 @@ export default function UserProfile({ onClose }: Props) {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
                   >
-                    Nazaj
+                    Previous
                   </button>
 
                   <span>
@@ -289,7 +289,7 @@ export default function UserProfile({ onClose }: Props) {
                     disabled={!history.pagination.hasNextPage}
                     onClick={() => setPage((p) => p + 1)}
                   >
-                    Naprej
+                    Next
                   </button>
                 </div>
               </>

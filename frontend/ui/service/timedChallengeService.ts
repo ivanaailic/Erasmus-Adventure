@@ -7,7 +7,7 @@ import {
 
 // Časovni izziv vodi strežnik, zato testne različice brez backenda ni
 const useMock = process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS === "true";
-const unavailable = () => Promise.reject(new Error("Časovni izziv potrebuje povezavo s strežnikom."));
+const unavailable = () => Promise.reject(new Error("The time challenge requires a connection to the server."));
 
 export const startTimedChallenge: typeof startApiTimedChallenge = useMock ? unavailable : startApiTimedChallenge;
 export const getTimedChallenge: typeof getApiTimedChallenge = useMock ? unavailable : getApiTimedChallenge;

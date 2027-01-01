@@ -87,7 +87,7 @@ export function createBuildSentenceRouter(
 
       if (!isDifficulty(difficulty)) {
         res.status(400).json({
-          error: "Težavnost mora biti easy, medium ali hard",
+          error: "Difficulty must be easy, medium or hard",
         });
         return;
       }
@@ -121,7 +121,7 @@ export function createBuildSentenceRouter(
 
       if (rounds.length < SENTENCES_PER_GAME) {
         res.status(503).json({
-          error: "V bazi ni dovolj povedi za igro",
+          error: "There are not enough sentences in the database for this game",
         });
         return;
       }
@@ -153,14 +153,14 @@ export function createBuildSentenceRouter(
 
     if (typeof sentenceId !== "string" || !Array.isArray(answer)) {
       res.status(400).json({
-        error: "Telo zahteve mora vsebovati sentenceId in answer kot seznam indeksov besed",
+        error: "The request body must contain sentenceId and answer as a list of word indices",
       });
       return;
     }
 
     if (difficulty !== undefined && !isDifficulty(difficulty)) {
       res.status(400).json({
-        error: "Težavnost mora biti easy, medium ali hard",
+        error: "Difficulty must be easy, medium or hard",
       });
       return;
     }
@@ -171,35 +171,35 @@ export function createBuildSentenceRouter(
 
     if (!game || !round || game.expiresAt <= now()) {
       res.status(404).json({
-        error: "Poved ne obstaja ali je potekla",
+        error: "The sentence does not exist or has expired",
       });
       return;
     }
 
     if (game.userId !== null && game.userId !== res.locals.userId) {
       res.status(403).json({
-        error: "Igra pripada drugemu uporabniku",
+        error: "This game belongs to another user",
       });
       return;
     }
 
     if (difficulty !== undefined && difficulty !== game.difficulty) {
       res.status(400).json({
-        error: "Težavnost se ne ujema s težavnostjo igre",
+        error: "The difficulty does not match the game difficulty",
       });
       return;
     }
 
     if (round.points !== undefined || game.saving || game.result) {
       res.status(409).json({
-        error: "Odgovor je bil že oddan",
+        error: "The answer has already been submitted",
       });
       return;
     }
 
     if (!isWordOrder(answer, round.words.length)) {
       res.status(400).json({
-        error: `Polje answer mora vsebovati vsak indeks od 0 do ${round.words.length - 1} natanko enkrat`,
+        error: `The answer field must contain each index from 0 to ${round.words.length - 1} exactly once`,
       });
       return;
     }
@@ -231,7 +231,7 @@ export function createBuildSentenceRouter(
         (durationMs as number) > MAX_DURATION_MS
       ) {
         res.status(400).json({
-          error: "Telo zahteve mora vsebovati gameId in durationMs kot nenegativno celo število milisekund",
+          error: "The request body must contain gameId and durationMs as a non-negative integer in milliseconds",
         });
         return;
       }
@@ -241,14 +241,14 @@ export function createBuildSentenceRouter(
 
       if (!game || (game.expiresAt <= currentTime && !game.saving && !game.result)) {
         res.status(404).json({
-          error: "Igra ne obstaja ali je potekla",
+          error: "The game does not exist or has expired",
         });
         return;
       }
 
       if (game.userId !== null && game.userId !== userId) {
         res.status(403).json({
-          error: "Igra pripada drugemu uporabniku",
+          error: "This game belongs to another user",
         });
         return;
       }
@@ -261,7 +261,7 @@ export function createBuildSentenceRouter(
       const rounds = [...game.rounds.values()];
       if (rounds.some((round) => round.points === undefined)) {
         res.status(400).json({
-          error: "Igra še ni končana, odgovori na vse povedi",
+          error: "The game is not finished yet. Answer all sentences.",
         });
         return;
       }
@@ -307,7 +307,7 @@ export function createBuildSentenceRouter(
         // Žeton je veljaven, uporabnika pa medtem ni več v bazi
         const { code } = ((error as Error).cause ?? {}) as { code?: string };
         if (code === "23503") {
-          res.status(401).json({ error: "Prijava je potrebna" });
+          res.status(401).json({ error: "Authentication is required" });
           return;
         }
         throw error;
