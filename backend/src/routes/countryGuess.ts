@@ -19,7 +19,7 @@ const lockGame = async (tx: Transaction, gameId: string) => {
     ? await tx.select().from(countryGuessGames).where(eq(countryGuessGames.id, gameId)).for("update")
     : [];
   if (!game) {
-    throw httpError(404, `Igra ${gameId} ne obstaja`);
+    throw httpError(404, `Game ${gameId} does not exist`);
   }
   return game;
 };
@@ -27,10 +27,10 @@ const lockGame = async (tx: Transaction, gameId: string) => {
 const lockRunningGame = async (tx: Transaction, gameId: string) => {
   const game = await lockGame(tx, gameId);
   if (game.finishedAt) {
-    throw httpError(409, "Igra je že končana");
+    throw httpError(409, "The game has already ended");
   }
   if (game.pausedAt) {
-    throw httpError(409, "Igra je začasno ustavljena");
+    throw httpError(409, "The game is paused");
   }
   return game;
 };
@@ -55,7 +55,7 @@ type PendingRound = Awaited<ReturnType<typeof pendingRounds>>[number];
 const requireCurrentRound = (pending: PendingRound[], questionId: unknown) => {
   const [round] = pending;
   if (!round || round.countryId !== questionId) {
-    throw httpError(409, `Država ${questionId} ni trenutno vprašanje te igre`);
+    throw httpError(409, `Country ${questionId} is not the current question in this game`);
   }
   return round;
 };
@@ -88,7 +88,7 @@ countryGuessRouter.post("/games", async (req, res) => {
 
   // Preverjanje izbrane težavnostne stopnje
   if (!isDifficulty(difficulty)) {
-    res.status(400).json({ error: "Neveljavna težavnostna stopnja" });
+    res.status(400).json({ error: "Invalid difficulty level" });
     return;
   }
 
@@ -99,7 +99,7 @@ countryGuessRouter.post("/games", async (req, res) => {
       .orderBy(sql`random()`)
       .limit(QUESTIONS_PER_GAME);
     if (countries.length === 0) {
-      throw httpError(503, "V bazi ni držav. Poženi npm run db:seed.");
+      throw httpError(503, "No countries are available in the database.");
     }
 
     const [game] = await tx
@@ -114,7 +114,7 @@ countryGuessRouter.post("/games", async (req, res) => {
       id: game.id,
       questions: countries.map(({ id, mapCountries }) => ({
         id,
-        prompt: "Katera država je označena?",
+        prompt: "Which country is highlighted?",
         hint: "",
         fact: "",
         mapCountries,
@@ -134,7 +134,7 @@ countryGuessRouter.post("/games/:gameId/guess", async (req, res) => {
     !answer.trim() ||
     answer.length > MAX_ANSWER_LENGTH
   ) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in neprazen answer" });
+    res.status(400).json({ error: "The request body must contain questionId and a non-empty answer" });
     return;
   }
 
@@ -188,7 +188,7 @@ countryGuessRouter.post("/games/:gameId/skip", async (req, res) => {
   const { gameId } = req.params;
   const { questionId } = (req.body ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(questionId)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId" });
+    res.status(400).json({ error: "The request body must contain questionId" });
     return;
   }
 
@@ -207,7 +207,7 @@ countryGuessRouter.post("/games/:gameId/pause", async (req, res) => {
   await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
     if (game.finishedAt) {
-      throw httpError(409, "Igra je že končana");
+      throw httpError(409, "The game has already ended");
     }
     if (!game.pausedAt) {
       await tx.update(countryGuessGames).set({ pausedAt: new Date() }).where(eq(countryGuessGames.id, gameId));
@@ -225,7 +225,7 @@ countryGuessRouter.post("/games/:gameId/resume", async (req, res) => {
   await db.transaction(async (tx) => {
     const game = await lockGame(tx, gameId);
     if (game.finishedAt) {
-      throw httpError(409, "Igra je že končana");
+      throw httpError(409, "The game has already ended");
     }
     if (game.pausedAt) {
       await tx

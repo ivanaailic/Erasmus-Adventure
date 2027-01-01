@@ -190,7 +190,7 @@ try {
     questionId: wrong.body.game.currentQuestion.id,
     answer: FAR_AWAY,
   });
-  check(late.status === 409 && late.body.error === "Čas za odgovore je potekel", "odgovor po roku vrne 409");
+  check(late.status === 409 && late.body.error === "The time for submitting answers has expired", "odgovor po roku vrne 409");
   check(late.body.game?.status === "finished" && late.body.game.result, "odgovor 409 vsebuje zaključeno igro in rezultat");
   const [stored] = await db.select().from(timedChallengeGames).where(eq(timedChallengeGames.id, game.id));
   check(stored.finishedAt && stored.resultId, "zaključek igre je v bazi potrjen kljub 409");

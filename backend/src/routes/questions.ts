@@ -34,8 +34,11 @@ export const questionsRouter = Router();
 
 questionsRouter.get("/", async (req, res) => {
   const { type } = req.query;
+
   if (!isGameMode(type)) {
-    res.status(400).json({ error: `Parameter type mora biti eden od: ${Object.keys(gameModeCategories).join(", ")}` });
+    res.status(400).json({
+      error: `The type parameter must be one of: ${Object.keys(gameModeCategories).join(", ")}`,
+    });
     return;
   }
 
@@ -56,44 +59,55 @@ questionsRouter.get("/", async (req, res) => {
 });
 
 questionsRouter.post("/check", async (req, res) => {
-  const { questionId, answer, difficulty = "medium" } =(req.body ?? {}) as Record<string, unknown>;
+  const { questionId, answer, difficulty = "medium" } =
+    (req.body ?? {}) as Record<string, unknown>;
+
   if (!Number.isInteger(questionId) || !isLngLat(answer)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat" });
+    res.status(400).json({
+      error: "The request body must contain questionId and an answer with lng and lat",
+    });
     return;
   }
 
   // Preverjanje izbrane težavnosti.
   if (!isDifficulty(difficulty)) {
     res.status(400).json({
-      error: "Težavnost mora biti easy, medium ali hard",
+      error: "Difficulty must be easy, medium or hard",
     });
     return;
   }
 
   const [question] = await db
-    .select({ lng: questions.lng, lat: questions.lat, country: questions.country })
+    .select({
+      lng: questions.lng,
+      lat: questions.lat,
+      country: questions.country,
+    })
     .from(questions)
     .where(eq(questions.id, questionId as number));
 
   if (!question) {
-    res.status(404).json({ error: `Vprašanje ${questionId} ne obstaja` });
+    res.status(404).json({
+      error: `Question ${questionId} does not exist`,
+    });
     return;
   }
 
   const { country, ...correctAnswer } = question;
+
   const score = country
-  ? scoreCountryAnswer(
-      answer,
-      correctAnswer,
-      country,
-      difficulty
-    )
-  : scoreAnswer(
-      answer,
-      correctAnswer,
-      getLocationRadius(questionId as number),
-      difficulty
-    );
+    ? scoreCountryAnswer(
+        answer,
+        correctAnswer,
+        country,
+        difficulty
+      )
+    : scoreAnswer(
+        answer,
+        correctAnswer,
+        getLocationRadius(questionId as number),
+        difficulty
+      );
 
   res.json({ correctAnswer, ...score });
 });

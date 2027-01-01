@@ -80,7 +80,7 @@ const LeaderboardEntryRow = ({
         {isCurrentPlayer && <span className={styles.youBadge}>{content.youLabel}</span>}
       </span>
       <span className={styles.points}>
-        {entry.score.toLocaleString()} <span>{content.pointsLabel}</span>
+        {entry.score.toLocaleString('en-GB')} <span>{content.pointsLabel}</span>
       </span>
     </li>
   );

@@ -159,9 +159,9 @@ const leaderboardKeyFor = (
 
 
 const LEADERBOARD_DIFFICULTIES = [
-  { id: 'easy', label: 'Lahka' },
-  { id: 'medium', label: 'Srednja' },
-  { id: 'hard', label: 'Težka' },
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
 ];
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
@@ -575,7 +575,7 @@ function Game() {
     ? isReadAndLocate
       ? gameText.readAndLocate.correctLocation
       : gameText.listenAndFind.correctLocation
-    : (activeQuestion.locationName ?? activeQuestion.prompt.replace(/^Poišči\s+/i, '').trim());
+      : (activeQuestion.locationName ?? activeQuestion.prompt.replace(/^(Find|Poišči)\s+/i, '').trim());
   const fact = isDescriptionQuestion(activeQuestion) ? activeQuestion.prompt : activeQuestion.fact;
 
   mapRef.current?.addAnswerPopup(
@@ -996,18 +996,18 @@ function Game() {
       {gameState !== 'started' && (
         <Overlay blur className={styles.mapBlurOverlay}>
           {gameState === 'ready' && !isHelpOpen && (
-            <section className={styles.hero}>
-              <span className={styles.heroBadge}>ODKRIJ · RAZISKUJ · TEKMUJ</span>
-              <h1 className={styles.heroTitle}>Meridiani</h1>
-              <h2 className={styles.heroSubtitle}>Kako dobro poznaš Evropo?</h2>
+           <section className={styles.hero}>
+              <span className={styles.heroBadge}>DISCOVER · EXPLORE · COMPETE</span>
+              <h1 className={styles.heroTitle}>Erasmus Adventure</h1>
+              <h2 className={styles.heroSubtitle}>How well do you know Europe?</h2>
               <p className={styles.heroDescription}>
-                Preizkusi svoje znanje geografije, raziskuj Evropo,
-                izboljšaj svoje rezultate in tekmuj z drugimi igralci.
+                  Explore Europe, practise your English, improve your results
+                  and compete with other players.
               </p>
               <div className={styles.startButton}>
               <GameButton
                 type="start"
-                label="Začni igrati"
+                label="Start Playing"
                 disabled={!isMapLoaded}
                 onClick={() => {
                   setIsHelpOpen(false);
@@ -1021,13 +1021,22 @@ function Game() {
                   aria-label={gameText.map.loadingState}
                 />
               )}
-            </div>
-              <div className={styles.heroFeatures}>
-                <div className={styles.heroFeature}><strong>{GAME_MODES.length}</strong><span>Načinov igre</span></div>
-                <div className={styles.heroFeature}><strong>3</strong><span>Težavnostne stopnje</span></div>
-                <div className={styles.heroFeature}><strong>Izziv</strong><span>Na čas</span></div>
               </div>
-            </section>
+           <div className={styles.heroFeatures}>
+             <div className={styles.heroFeature}>
+                <strong>{GAME_MODES.length}</strong>
+                <span>Game modes</span>
+            </div>
+            <div className={styles.heroFeature}>
+               <strong>3</strong>
+               <span>Difficulty levels</span>
+           </div>
+           <div className={styles.heroFeature}>
+               <strong>Challenge</strong>
+                <span>Against the clock</span>
+           </div>
+          </div>
+          </section>
           )}
           {isQuizComplete && isTimedChallenge && (
             <ResultSummary
@@ -1119,7 +1128,7 @@ function Game() {
             {!isTimedChallenge && (
               <>
                 {' · '}
-                {difficulty === 'easy' ? 'Lahka' : difficulty === 'medium' ? 'Srednja' : 'Težka'}
+                {difficulty === 'easy' ? 'Easy' : difficulty === 'medium' ? 'Medium' : 'Hard'}
               </>
             )}
           </span>
@@ -1194,8 +1203,8 @@ function Game() {
     )}
     {' · '}
     {remainingAttempts === null
-      ? 'Neomejeno poskusov'
-      : `Preostali poskusi: ${remainingAttempts}`}
+      ? 'Unlimited attempts'
+      : `Remaining attempts: ${remainingAttempts}`}
   </>
 }
                 inputLabel={gameText.countryGuess.inputLabel}
@@ -1398,13 +1407,13 @@ function Game() {
         }
         >{!game.activeMode && (
           <div className={styles.difficultySelector}>
-            <span>Izberi težavnost</span>
+            <span>Choose difficulty</span>
 
             <div className={styles.difficultyOptions}>
               {([
-                ['easy', 'Lahka'],
-                ['medium', 'Srednja'],
-                ['hard', 'Težka'],
+                ['easy', 'Easy'],
+                ['medium', 'Medium'],
+                ['hard', 'Hard'],
               ] as const).map(([value, label]) => (
                 <button
                   key={value}

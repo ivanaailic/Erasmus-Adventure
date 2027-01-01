@@ -8,6 +8,7 @@ const TOKEN_LIFETIME = "7d";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const jwtSecret = process.env.JWT_SECRET;
+
 if (!jwtSecret || jwtSecret.length < 32) {
   throw new Error("JWT_SECRET mora imeti vsaj 32 znakov. Vrednost za razvoj je v .env.example.");
 }
@@ -17,19 +18,30 @@ const dummyHash = await hash(randomUUID());
 
 export const hashPassword = (password: string) => hash(password);
 
-export const checkPassword = (passwordHash: string | undefined, password: string) =>
-  verify(passwordHash ?? dummyHash, password);
+export const checkPassword = (
+  passwordHash: string | undefined,
+  password: string
+) => verify(passwordHash ?? dummyHash, password);
 
 export const createToken = (userId: string) =>
-  jwt.sign({}, jwtSecret, { algorithm: "HS256", subject: userId, expiresIn: TOKEN_LIFETIME });
+  jwt.sign({}, jwtSecret, {
+    algorithm: "HS256",
+    subject: userId,
+    expiresIn: TOKEN_LIFETIME,
+  });
 
 const readUserId = (header = "") => {
   const [scheme, token] = header.split(" ");
+
   if (scheme !== "Bearer" || !token) {
     return null;
   }
+
   try {
-    const { sub } = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
+    const { sub } = jwt.verify(token, jwtSecret, {
+      algorithms: ["HS256"],
+    }) as jwt.JwtPayload;
+
     return sub && UUID_PATTERN.test(sub) ? sub : null;
   } catch {
     return null;
@@ -39,19 +51,25 @@ const readUserId = (header = "") => {
 // Prijava ni obvezna: z veljavnim žetonom pot dobi uporabnika v res.locals.userId, sicer gre za gosta
 export const optionalAuth: RequestHandler = (req, res, next) => {
   const userId = readUserId(req.headers.authorization);
+
   if (userId) {
     res.locals.userId = userId;
   }
+
   next();
 };
 
 // Poti za tem middlewarom dobijo prijavljenega uporabnika v res.locals.userId
 export const requireAuth: RequestHandler = (req, res, next) => {
   const userId = readUserId(req.headers.authorization);
+
   if (!userId) {
-    res.status(401).json({ error: "Prijava je potrebna" });
+    res.status(401).json({
+      error: "Authentication is required",
+    });
     return;
   }
+
   res.locals.userId = userId;
   next();
 };

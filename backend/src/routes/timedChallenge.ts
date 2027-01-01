@@ -42,10 +42,10 @@ const lockGame = async (tx: Transaction, gameId: string, userId: string) => {
     ? await tx.select().from(timedChallengeGames).where(eq(timedChallengeGames.id, gameId)).for("update")
     : [];
   if (!game) {
-    throw httpError(404, `Igra ${gameId} ne obstaja`);
+    throw httpError(404, `Game ${gameId} does not exist`);
   }
   if (game.userId !== userId) {
-    throw httpError(403, "Igra pripada drugemu igralcu");
+    throw httpError(403, "This game belongs to another player");
   }
   return game;
 };
@@ -220,7 +220,7 @@ timedChallengeRouter.post("/games", async (_req, res) => {
 
       const questionIds = await pickQuestionIds(tx);
       if (questionIds.length === 0) {
-        throw httpError(503, "V bazi ni vprašanj. Poženi npm run db:seed.");
+        throw httpError(503, "No questions are available in the database.");
       }
 
       const [game] = await tx
@@ -242,7 +242,7 @@ timedChallengeRouter.post("/games", async (_req, res) => {
   } catch (error) {
     // Žeton je veljaven, uporabnika pa medtem ni več v bazi
     if (isMissingUser(error)) {
-      res.status(401).json({ error: "Prijava je potrebna" });
+      res.status(401).json({ error: "Authentication is required" });
       return;
     }
     throw error;
@@ -266,7 +266,7 @@ timedChallengeRouter.get("/games/:gameId", async (req, res) => {
 timedChallengeRouter.post("/games/:gameId/answer", async (req, res) => {
   const { questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(questionId) || !isLngLat(answer)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat" });
+    res.status(400).json({ error: "The request body must contain questionId and an answer with lng and lat" });
     return;
   }
 
@@ -276,7 +276,7 @@ timedChallengeRouter.post("/games/:gameId/answer", async (req, res) => {
     const now = new Date();
     let game = await lockGame(tx, req.params.gameId, res.locals.userId);
     if (game.finishedAt) {
-      throw httpError(409, "Igra je že končana");
+      throw httpError(409, "The game has already ended");
     }
     if (isPastDeadline(game, now)) {
       game = await finishGame(tx, game, now);
@@ -298,7 +298,7 @@ timedChallengeRouter.post("/games/:gameId/answer", async (req, res) => {
       .orderBy(asc(timedChallengeRounds.position))
       .limit(1);
     if (!round || round.questionId !== questionId) {
-      throw httpError(409, `Vprašanje ${questionId} ni trenutno vprašanje te igre`);
+      throw httpError(409, `Question ${questionId} is not the current question in this game`);
     }
 
     const { lng, lat, country } = round;
@@ -323,7 +323,7 @@ timedChallengeRouter.post("/games/:gameId/answer", async (req, res) => {
   });
 
   if (outcome.expired) {
-    res.status(409).json({ error: "Čas za odgovore je potekel", game: outcome.game });
+    res.status(409).json({ error: "The time for submitting answers has expired", game: outcome.game });
     return;
   }
   res.json({ ...outcome.answer, game: outcome.game });
